@@ -51,12 +51,12 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 
 ## Phase 3 — Loop Contract
 
-- [ ] Loop identity/state fields per §6.3 table (`loop_id`, `parent_loop_id`, iteration, objective, owner, refs, limits)
-- [ ] State machine per §6.4 — only defined transitions permitted
-- [ ] All 12 invariants (§6.5) enforced as runtime checks, incl. iteration_limit
-- [ ] Stop conditions per §6.6 — full enumeration; repeated failure never bypasses a contract
-- [ ] Retry policy, nested loops with parent accountability (§6.7), outcome records
-- [ ] **GATE:** a loop can progress, pause, resume, terminate and report its state without losing history
+- [x] Loop identity/state fields per §6.3 table (`loop_id`, `parent_loop_id`, iteration, objective, owner, refs, limits) — all 17 fields
+- [x] State machine per §6.4 — only defined transitions permitted; typed errors name from/to
+- [x] All 12 invariants (§6.5) enforced as runtime checks — each mapped to a mechanism, not a comment
+- [x] Stop conditions per §6.6 — full 11-value enumeration; terminals require a recorded stop condition
+- [x] Retry policy, nested loops with parent accountability (§6.7), outcome records
+- [x] **GATE:** a loop can progress, pause, resume, terminate and report its state without losing history — PASS, 98/98 tests, independently verified 2026-12-20
 
 ## Memory slice — contract-governed memory (queued after Phase 2/3 gates)
 

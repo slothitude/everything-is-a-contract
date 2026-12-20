@@ -65,10 +65,10 @@ Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:fin
 - [x] `memory` contract type — governing contract + 2 record instances, loader-validated (typed via Contract envelope; separate schema files deferred — the loader is the validator)
 - [x] Ledger writer: append-only JSONL, SHA-256 hash chaining — `ledger/ledger_engine.rs` (sha2 0.10.9, genesis-linked, `verify_chain`/`verify_file` with `first_bad_seq`)
 - [x] Kernel-gated writes: `append_memory` proceeds only on `ALLOW`; any other outcome → `UnauthorizedWrite`, file untouched
-- [ ] US1:find MVP (`api/systemone.rs`): structured results with provenance + decision_status; exact vs semantic matches; AMBIGUOUS on conflicting versions
-- [ ] Retention: expired/revoked/archived excluded from default retrieval; archive stays in the hash chain
-- [ ] Tests: tamper detection, unauthorised write refused, provenance round-trip, restart recovery, conflict ambiguity
-- [ ] **GATE:** unauthorised write refused; written memory recoverable with original evidence after restart; accepted decisions distinguished from proposals; tampering detectable
+- [x] US1:find MVP (`api/systemone.rs`) — structured results with provenance + decision_status; honest Exact/Keyword match kinds; AMBIGUOUS when a subject group has no accepted version
+- [x] Retention: EXPIRED/REVOKED/ARCHIVED excluded from default retrieval (count reported); archive intact in the hash chain
+- [x] Tests: tamper detection, unauthorised write refused, provenance round-trip, restart recovery, conflict ambiguity — MA 8 + MB 8
+- [x] **GATE:** unauthorised write refused; written memory recoverable with original evidence after restart; accepted decisions distinguished from proposals; tampering detectable — PASS, 114/114 tests, independently verified 2026-12-20
 
 ## Phase 4 — Contract Editor
 

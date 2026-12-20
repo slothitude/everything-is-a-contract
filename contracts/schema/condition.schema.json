@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/condition.schema.json",
+  "title": "Condition (spec §3: applicability; contractual function CONDITION)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["condition_id", "expression"],
+  "properties": {
+    "condition_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "expression": {
+      "type": "string",
+      "minLength": 1,
+      "description": "English expression of when the rule applies."
+    },
+    "applies_to": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

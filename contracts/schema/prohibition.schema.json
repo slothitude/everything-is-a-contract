@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/prohibition.schema.json",
+  "title": "Prohibition (spec §3: forbidden behaviour; contractual function PROHIBIT)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prohibition_id", "function", "statement", "subject", "action", "conditions", "exceptions", "evidence"],
+  "properties": {
+    "prohibition_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "function": { "const": "PROHIBIT" },
+    "statement": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "subject": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "action": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "object": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+        { "type": "null" }
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "authority": { "$ref": "common.schema.json#/$defs/nullableIdentifier" },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "consequence": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" }
+  }
+}

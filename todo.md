@@ -31,13 +31,13 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 
 ## Phase 1 — Contract language
 
-- [ ] Contract field schema — all fields from spec §3 table (`contract_id` … `validation`)
-- [ ] Vocabulary enum — 12 functions from §2.1 (ASSERT … RESOLVE)
-- [ ] Relationship enum — 13 types from §3.1 (ownership ≠ reference)
-- [ ] Lifecycle model — §3.2 states, permitted transitions, transition authority
-- [ ] Typed node structure — §9 node types, classes vs instances distinguished
-- [ ] Interpretation fixtures: obligations, permissions, prohibitions, conditions, exceptions, authority
-- [ ] **GATE:** system can represent obligations, permissions, prohibitions, conditions, exceptions and authority
+- [x] Contract field schema — all fields from spec §3 table (`contract_id` … `validation`)
+- [x] Vocabulary enum — 12 functions from §2.1 (ASSERT … RESOLVE)
+- [x] Relationship enum — 13 types from §3.1 (ownership ≠ reference)
+- [x] Lifecycle model — §3.2 states, permitted transitions, transition authority
+- [x] Typed node structure — §9 node types, classes vs instances distinguished
+- [x] Interpretation fixtures: obligations, permissions, prohibitions, conditions, exceptions, authority
+- [x] **GATE:** system can represent obligations, permissions, prohibitions, conditions, exceptions and authority — PASS, 61/61 tests, independently verified 2026-12-20
 
 ## Phase 2 — Four foundational contracts
 

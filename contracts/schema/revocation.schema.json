@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/revocation.schema.json",
+  "title": "Revocation (spec §3: revocation conditions; contractual function REVOKE)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revocable", "conditions"],
+  "properties": {
+    "revocable": { "type": "boolean" },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+      "description": "English conditions under which this contract may be revoked."
+    },
+    "revoked_at": { "$ref": "common.schema.json#/$defs/nullableTimestamp" },
+    "revoked_by": { "$ref": "common.schema.json#/$defs/nullableIdentifier" },
+    "reason": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" }
+  }
+}

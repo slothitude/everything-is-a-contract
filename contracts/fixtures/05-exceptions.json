@@ -1,0 +1,35 @@
+{
+  "fixture_id": "exceptions-001",
+  "category": "EXCEPTIONS",
+  "description": "Statements with exclusions interpreted with their exceptions recorded; an exception suspends the rule it is attached to.",
+  "statements": [
+    {
+      "english": "The operator must record the engine temperature every hour, except while the engine is shut down.",
+      "interpretation": {
+        "function": "REQUIRE",
+        "subject": "operator",
+        "action": "record_engine_temperature",
+        "object": "engine",
+        "conditions": ["every hour"],
+        "exceptions": ["engine is shut down"],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": null
+      }
+    },
+    {
+      "english": "The operator may stop the engine unless an emissions test is in progress.",
+      "interpretation": {
+        "function": "PERMIT",
+        "subject": "operator",
+        "action": "stop_engine",
+        "object": "engine",
+        "conditions": [],
+        "exceptions": ["emissions test in progress"],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": null
+      }
+    }
+  ]
+}

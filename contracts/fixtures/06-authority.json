@@ -1,0 +1,49 @@
+{
+  "fixture_id": "authority-001",
+  "category": "AUTHORITY",
+  "description": "Delegation, revocation and authority-mandatory rules; every statement names its granting authority (spec §1: every permission has an authority; communication is not authorisation, spec §16.4).",
+  "statements": [
+    {
+      "english": "I authorise the operator to inspect the engine.",
+      "interpretation": {
+        "function": "PERMIT",
+        "subject": "operator",
+        "action": "inspect_engine",
+        "object": "engine",
+        "conditions": [],
+        "exceptions": [],
+        "authority": "system_owner",
+        "evidence_refs": ["delegation_record"],
+        "consequence": "the operator may delegate inspection no further (spec §3.1: DELEGATES_TO)"
+      }
+    },
+    {
+      "english": "The safety officer may revoke the operator's permission to stop the engine when the engine is unsafe.",
+      "interpretation": {
+        "function": "REVOKE",
+        "subject": "safety_officer",
+        "action": "revoke_permission_stop_engine",
+        "object": "operator",
+        "conditions": ["engine is unsafe"],
+        "exceptions": [],
+        "authority": "safety_policy",
+        "evidence_refs": [],
+        "consequence": "a revoked permission no longer authorises action (spec §12.1)"
+      }
+    },
+    {
+      "english": "Only the contract owner may approve a transition out of REVIEW.",
+      "interpretation": {
+        "function": "REQUIRE",
+        "subject": "approver",
+        "action": "approve_transition_to_APPROVED",
+        "object": "contract",
+        "conditions": ["actor holds contract owner authority"],
+        "exceptions": [],
+        "authority": "system_root",
+        "evidence_refs": [],
+        "consequence": "approval by any other authority is invalid (spec §3.2)"
+      }
+    }
+  ]
+}

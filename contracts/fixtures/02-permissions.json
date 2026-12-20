@@ -1,0 +1,35 @@
+{
+  "fixture_id": "permissions-001",
+  "category": "PERMISSIONS",
+  "description": "English permissions interpreted into PERMIT statements, each naming its granting authority (spec §1: every permission has an authority).",
+  "statements": [
+    {
+      "english": "The operator may stop the engine.",
+      "interpretation": {
+        "function": "PERMIT",
+        "subject": "operator",
+        "action": "stop_engine",
+        "object": "engine",
+        "conditions": [],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": null
+      }
+    },
+    {
+      "english": "A maintenance technician may inspect the engine during a scheduled shutdown.",
+      "interpretation": {
+        "function": "PERMIT",
+        "subject": "maintenance_technician",
+        "action": "inspect_engine",
+        "object": "engine",
+        "conditions": ["scheduled shutdown"],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": null
+      }
+    }
+  ]
+}

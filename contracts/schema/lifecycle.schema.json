@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/lifecycle.schema.json",
+  "title": "Lifecycle (spec §3.2: states and permitted transitions with authority)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["current_state", "history"],
+  "properties": {
+    "current_state": { "$ref": "#/$defs/lifecycleState" },
+    "history": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transitionRecord" }
+    }
+  },
+  "$defs": {
+    "lifecycleState": {
+      "enum": [
+        "DRAFT",
+        "REVIEW",
+        "APPROVED",
+        "ACTIVE",
+        "SUSPENDED",
+        "EXPIRED",
+        "REVOKED",
+        "ARCHIVED"
+      ]
+    },
+    "authorityRole": {
+      "enum": [
+        "OWNER",
+        "APPROVER",
+        "OPERATOR",
+        "SAFETY_OFFICER",
+        "SYSTEM"
+      ]
+    },
+    "transitionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "authority", "actor"],
+      "properties": {
+        "from": { "$ref": "#/$defs/lifecycleState" },
+        "to": { "$ref": "#/$defs/lifecycleState" },
+        "authority": { "$ref": "#/$defs/authorityRole" },
+        "actor": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+        "recorded_at": { "$ref": "common.schema.json#/$defs/nullableTimestamp" }
+      }
+    }
+  }
+}

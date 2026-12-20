@@ -1,0 +1,35 @@
+{
+  "fixture_id": "obligations-001",
+  "category": "OBLIGATIONS",
+  "description": "English obligations interpreted into REQUIRE statements with owner and consequence.",
+  "statements": [
+    {
+      "english": "The engine must remain running.",
+      "interpretation": {
+        "function": "REQUIRE",
+        "subject": "operator",
+        "action": "keep_engine_running",
+        "object": "engine",
+        "conditions": [],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": "stopping the engine without an authorised exception is a breach"
+      }
+    },
+    {
+      "english": "The operator must record the engine temperature every hour.",
+      "interpretation": {
+        "function": "REQUIRE",
+        "subject": "operator",
+        "action": "record_engine_temperature",
+        "object": "engine",
+        "conditions": ["every hour"],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": ["temperature_log"],
+        "consequence": "a missing temperature record is a breach"
+      }
+    }
+  ]
+}

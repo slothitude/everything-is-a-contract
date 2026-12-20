@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/obligation.schema.json",
+  "title": "Obligation (spec §3: required behaviour; contractual function REQUIRE)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["obligation_id", "function", "statement", "subject", "action", "conditions", "exceptions", "evidence"],
+  "properties": {
+    "obligation_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "function": { "const": "REQUIRE" },
+    "statement": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "subject": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "action": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "object": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+        { "type": "null" }
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "authority": { "$ref": "common.schema.json#/$defs/nullableIdentifier" },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" }
+    },
+    "consequence": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" }
+  }
+}

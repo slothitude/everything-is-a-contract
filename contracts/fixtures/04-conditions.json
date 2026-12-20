@@ -1,0 +1,35 @@
+{
+  "fixture_id": "conditions-001",
+  "category": "CONDITIONS",
+  "description": "Conditional instructions interpreted into CONDITION statements that define when a rule applies.",
+  "statements": [
+    {
+      "english": "If the engine overheats, stop it.",
+      "interpretation": {
+        "function": "CONDITION",
+        "subject": "operator",
+        "action": "stop_engine",
+        "object": "engine",
+        "conditions": ["engine overheats"],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": ["temperature_log"],
+        "consequence": null
+      }
+    },
+    {
+      "english": "When the canary check fails, the system must report CANARY DEAD.",
+      "interpretation": {
+        "function": "CONDITION",
+        "subject": "system",
+        "action": "report_CANARY_DEAD",
+        "object": null,
+        "conditions": ["canary check fails"],
+        "exceptions": [],
+        "authority": "environment_contract",
+        "evidence_refs": [],
+        "consequence": "the system must not pretend verification succeeded (spec §5)"
+      }
+    }
+  ]
+}

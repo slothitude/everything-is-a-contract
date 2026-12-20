@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/validation.schema.json",
+  "title": "Validation (spec §3: validation requirements; contractual function VERIFY)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requirements"],
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["validator", "description"],
+        "properties": {
+          "validator": { "$ref": "common.schema.json#/$defs/identifier" },
+          "description": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+          "evidence_refs": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/identifier" }
+          }
+        }
+      }
+    }
+  }
+}

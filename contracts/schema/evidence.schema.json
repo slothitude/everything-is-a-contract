@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/evidence.schema.json",
+  "title": "Evidence (spec §3: supporting information)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_id", "description"],
+  "properties": {
+    "evidence_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "description": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "source": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" },
+    "recorded_at": { "$ref": "common.schema.json#/$defs/nullableTimestamp" }
+  }
+}

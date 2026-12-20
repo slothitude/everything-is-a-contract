@@ -1,0 +1,35 @@
+{
+  "fixture_id": "prohibitions-001",
+  "category": "PROHIBITIONS",
+  "description": "English prohibitions interpreted into PROHIBIT statements with conditioned scope.",
+  "statements": [
+    {
+      "english": "The operator must not start the engine while maintenance is in progress.",
+      "interpretation": {
+        "function": "PROHIBIT",
+        "subject": "operator",
+        "action": "start_engine",
+        "object": "engine",
+        "conditions": ["maintenance in progress"],
+        "exceptions": [],
+        "authority": "operations_lead",
+        "evidence_refs": [],
+        "consequence": "starting the engine during maintenance is a breach"
+      }
+    },
+    {
+      "english": "No agent may modify its governing contracts.",
+      "interpretation": {
+        "function": "PROHIBIT",
+        "subject": "agent",
+        "action": "modify_governing_contracts",
+        "object": "governing contracts",
+        "conditions": [],
+        "exceptions": [],
+        "authority": "system_root",
+        "evidence_refs": [],
+        "consequence": "a silent contract change is a breach (spec §16.18)"
+      }
+    }
+  ]
+}

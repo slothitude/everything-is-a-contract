@@ -1,0 +1,135 @@
+{
+  "contract_id": "engine-operations-v1",
+  "contract_type": "operating",
+  "title": "Engine Operations Contract",
+  "version": "1.1.0",
+  "owner": "system_owner",
+  "parties": [
+    { "party_id": "system_owner", "role": "responsible authority", "name": "System Owner" },
+    { "party_id": "operations_lead", "role": "operating authority", "name": "Operations Lead" },
+    { "party_id": "operator", "role": "bound participant", "name": "Duty Operator" },
+    { "party_id": "safety_officer", "role": "safety authority", "name": "Safety Officer" },
+    { "party_id": "maintenance_technician", "role": "bound participant", "name": "Maintenance Technician" }
+  ],
+  "subject": "Operation of the engine: running state, temperature monitoring, maintenance interlocks and safety authority.",
+  "definitions": [
+    { "term": "engine", "meaning": "The primary engine governed by this contract.", "defined_by": "Lore Contract" },
+    { "term": "maintenance", "meaning": "Any scheduled work on the engine announced by the operations lead.", "defined_by": "operations_lead" }
+  ],
+  "obligations": [
+    {
+      "obligation_id": "obl-keep-running",
+      "function": "REQUIRE",
+      "statement": "The engine must remain running while the plant is in production mode.",
+      "subject": "operator",
+      "action": "keep_engine_running",
+      "object": "engine",
+      "conditions": ["cond-production-mode"],
+      "exceptions": [],
+      "authority": "operations_lead",
+      "evidence": ["ev-boot-log"],
+      "consequence": "unauthorised stop is a breach of this contract"
+    },
+    {
+      "obligation_id": "obl-record-temperature",
+      "function": "REQUIRE",
+      "statement": "The operator must record the engine temperature every hour, except while the engine is shut down.",
+      "subject": "operator",
+      "action": "record_engine_temperature",
+      "object": "engine",
+      "conditions": [],
+      "exceptions": ["exc-shutdown", "exc-emissions-test"],
+      "authority": "operations_lead",
+      "evidence": ["ev-temperature-log"],
+      "consequence": "missing records are a breach reportable to the operations lead"
+    }
+  ],
+  "permissions": [
+    {
+      "permission_id": "perm-stop-engine",
+      "function": "PERMIT",
+      "statement": "The operator may stop the engine.",
+      "subject": "operator",
+      "action": "stop_engine",
+      "object": "engine",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "operations_lead",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-inspect-engine",
+      "function": "PERMIT",
+      "statement": "A maintenance technician may inspect the engine during a scheduled shutdown.",
+      "subject": "maintenance_technician",
+      "action": "inspect_engine",
+      "object": "engine",
+      "conditions": ["cond-scheduled-shutdown"],
+      "exceptions": [],
+      "authority": "operations_lead",
+      "evidence": [],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [
+    {
+      "prohibition_id": "proh-start-during-maintenance",
+      "function": "PROHIBIT",
+      "statement": "The operator must not start the engine while maintenance is in progress.",
+      "subject": "operator",
+      "action": "start_engine",
+      "object": "engine",
+      "conditions": ["cond-maintenance-in-progress"],
+      "exceptions": ["exc-safety-officer-clearance"],
+      "authority": "safety_officer",
+      "evidence": [],
+      "consequence": "starting during maintenance is a safety breach"
+    }
+  ],
+  "conditions": [
+    { "condition_id": "cond-production-mode", "expression": "the plant is in production mode", "applies_to": "obl-keep-running" },
+    { "condition_id": "cond-scheduled-shutdown", "expression": "a shutdown scheduled by the operations lead is in effect", "applies_to": "perm-inspect-engine" },
+    { "condition_id": "cond-maintenance-in-progress", "expression": "maintenance announced by the operations lead is in progress", "applies_to": "proh-start-during-maintenance" }
+  ],
+  "exceptions": [
+    { "exception_id": "exc-shutdown", "description": "No temperature records are due while the engine is shut down.", "waives": "obl-record-temperature", "authority": "operations_lead" },
+    { "exception_id": "exc-emissions-test", "description": "During a mandatory emissions test the temperature record schedule follows the test protocol.", "waives": "obl-record-temperature", "authority": "system_owner" },
+    { "exception_id": "exc-safety-officer-clearance", "description": "The safety officer may authorise an engine start during maintenance when safety permits it.", "waives": "proh-start-during-maintenance", "authority": "safety_officer" }
+  ],
+  "dependencies": [
+    { "target_contract_id": "engine-ops-v0", "relationship": "SUPERSEDES", "note": "This revision replaces the v0 draft." },
+    { "target_contract_id": "environment-canary-v1", "relationship": "VERIFIED_BY", "note": "The environment canary verifies runtime capability claims." },
+    { "target_contract_id": "safety-policy-v2", "relationship": "REQUIRES", "note": "Safety interlocks are defined by the safety policy." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-boot-log", "description": "Boot log confirming the engine was running at contract activation.", "source": "runtime://engine/boot", "recorded_at": "2026-12-20T09:00:00Z" },
+    { "evidence_id": "ev-temperature-log", "description": "Hourly temperature records kept by the duty operator.", "source": "runtime://engine/temperature", "recorded_at": null }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "system_owner", "recorded_at": "2026-12-20T08:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "system_owner", "recorded_at": "2026-12-20T08:30:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "system_owner", "recorded_at": "2026-12-20T09:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T09:00:00Z",
+  "expires_at": "2027-12-20T09:00:00Z",
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "A confirmed safety breach reported by the safety officer.",
+      "Sustained unauthorised engine starts during maintenance."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "environment_canary", "description": "Verify the operating environment and declared capabilities before activation.", "evidence_refs": ["ev-boot-log"] },
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/party.schema.json",
+  "title": "Party (spec §3: participants)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["party_id", "role"],
+  "properties": {
+    "party_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "role": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "name": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

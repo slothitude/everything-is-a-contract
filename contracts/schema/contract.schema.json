@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/contract.schema.json",
+  "title": "EIC Contract (spec.md §3 general contract model — every field from the §3 table)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "contract_type",
+    "title",
+    "version",
+    "owner",
+    "parties",
+    "subject",
+    "definitions",
+    "obligations",
+    "permissions",
+    "prohibitions",
+    "conditions",
+    "exceptions",
+    "dependencies",
+    "evidence",
+    "lifecycle",
+    "effective_at",
+    "revocation",
+    "validation"
+  ],
+  "properties": {
+    "contract_id": {
+      "$ref": "common.schema.json#/$defs/identifier",
+      "description": "Stable identity."
+    },
+    "contract_type": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString",
+      "description": "Contract classification."
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString",
+      "description": "Human-readable name."
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString",
+      "description": "Revision."
+    },
+    "owner": {
+      "$ref": "common.schema.json#/$defs/identifier",
+      "description": "Responsible authority; must identify one of the parties."
+    },
+    "parties": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "party.schema.json" },
+      "description": "Participants."
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString",
+      "description": "What is covered."
+    },
+    "definitions": {
+      "type": "array",
+      "items": { "$ref": "definition.schema.json" },
+      "description": "Terms and meanings."
+    },
+    "obligations": {
+      "type": "array",
+      "items": { "$ref": "obligation.schema.json" },
+      "description": "Required behaviour."
+    },
+    "permissions": {
+      "type": "array",
+      "items": { "$ref": "permission.schema.json" },
+      "description": "Allowed behaviour."
+    },
+    "prohibitions": {
+      "type": "array",
+      "items": { "$ref": "prohibition.schema.json" },
+      "description": "Forbidden behaviour."
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "condition.schema.json" },
+      "description": "Applicability."
+    },
+    "exceptions": {
+      "type": "array",
+      "items": { "$ref": "exception.schema.json" },
+      "description": "Exclusions."
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "dependency.schema.json" },
+      "description": "Related contracts (typed relationships per §3.1)."
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "evidence.schema.json" },
+      "description": "Supporting information."
+    },
+    "lifecycle": {
+      "$ref": "lifecycle.schema.json",
+      "description": "Current status and transition history."
+    },
+    "effective_at": {
+      "$ref": "common.schema.json#/$defs/timestamp",
+      "description": "Start of validity."
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/nullableTimestamp",
+      "description": "Optional expiry."
+    },
+    "revocation": {
+      "$ref": "revocation.schema.json",
+      "description": "Revocation conditions."
+    },
+    "validation": {
+      "$ref": "validation.schema.json",
+      "description": "Validation requirements."
+    }
+  }
+}

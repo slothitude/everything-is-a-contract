@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/statement.schema.json",
+  "title": "Interpreted statement (spec §2/§2.1: English mapped to a contractual function with subject, action, conditions, exceptions and authority)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["function", "subject", "action", "conditions", "exceptions", "evidence_refs"],
+  "properties": {
+    "function": {
+      "enum": [
+        "ASSERT",
+        "DEFINE",
+        "DECLARE",
+        "REQUIRE",
+        "PERMIT",
+        "PROHIBIT",
+        "REQUEST",
+        "COMMIT",
+        "CONDITION",
+        "REVOKE",
+        "VERIFY",
+        "RESOLVE"
+      ]
+    },
+    "subject": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "action": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "object": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/nonEmptyString" }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/nonEmptyString" }
+    },
+    "authority": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/nonEmptyString" }
+    },
+    "consequence": { "$ref": "common.schema.json#/$defs/nullableNonEmptyString" }
+  }
+}

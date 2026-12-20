@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/exception.schema.json",
+  "title": "Exception (spec §3: exclusions)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["exception_id", "description"],
+  "properties": {
+    "exception_id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "description": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "waives": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/identifier" },
+        { "type": "null" }
+      ],
+      "description": "Obligation/permission/prohibition id that this exception suspends."
+    },
+    "authority": { "$ref": "common.schema.json#/$defs/nullableIdentifier" }
+  }
+}

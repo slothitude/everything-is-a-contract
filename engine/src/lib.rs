@@ -1,40 +1,56 @@
 //! # eic-engine
 //!
 //! The deterministic contract engine for **Everything Is a Contract**
-//! (spec.md). Phase 1 — Contract language:
+//! (spec.md), reconciled with the US1 runtime specification (us1-spec.md)
+//! per plan.md "Revision 2 — US1 runtime spec incorporated".
 //!
-//! - [`vocabulary`] — the 12 contractual functions (spec §2.1).
-//! - [`relationship`] — the 13 typed relationship types (spec §3.1).
-//! - [`lifecycle`] — the contract lifecycle state machine with transition
-//!   authority (spec §3.2).
-//! - [`contract`] — the general contract model, all fields of the §3 table.
-//! - [`statement`] — structured interpretation of English statements (§2.2).
-//! - [`nodes`] — the 20 typed node structures (spec §9).
-//! - [`classes`] — class definitions, distinguished from instances (spec §9).
-//! - [`instances`] — registry of concrete contract instances (spec §9).
-//! - [`loader`] — JSON → typed contract with structural validation.
-//! - [`fixtures`] — interpretation fixtures for the six acceptance categories.
+//! Module layout follows us1-spec §14:
+//!
+//! - [`contract`] — the contract domain: the general contract model with
+//!   the us1-spec §3 universal envelope, vocabulary, relationships,
+//!   lifecycle, statements, nodes, classes, instances, loader and fixtures.
+//! - [`outcomes`] — the eight kernel execution outcomes (us1-spec §5).
+//! - [`error`] — typed errors (crate root).
+//! - [`kernel`], [`state`], [`events`], [`models`], [`loop_runtime`],
+//!   [`learning`], [`ledger`] and [`api`] — placeholders pre-registered for
+//!   the runtime modules later US1 phases fill in (us1-spec §14). `kernel`
+//!   and `loop_runtime` are intentionally clean.
+//!
+//! The contract-domain modules keep their historical top-level paths via
+//! re-exports, so existing code and tests compile unchanged.
 //!
 //! The model interprets; the deterministic engine validates (spec §2.2).
 
-pub mod classes;
+pub mod api;
 pub mod contract;
 pub mod error;
-pub mod fixtures;
-pub mod instances;
-pub mod lifecycle;
-pub mod loader;
-pub mod nodes;
-pub mod relationship;
-pub mod statement;
-pub mod vocabulary;
+pub mod events;
+pub mod kernel;
+pub mod learning;
+pub mod ledger;
+pub mod loop_runtime;
+pub mod models;
+pub mod outcomes;
+pub mod state;
 
-pub use classes::{ContractClass, EXPECTED_CANARY_PHRASE};
-pub use contract::Contract;
-pub use error::{EicError, EicResult};
-pub use fixtures::{Fixture, FixtureCategory};
-pub use instances::{ContractInstance, InstanceRegistry};
-pub use lifecycle::{AuthorityRole, Lifecycle, LifecycleState};
-pub use relationship::RelationshipType;
-pub use statement::Statement;
-pub use vocabulary::Vocabulary;
+// Historical top-level module paths for the contract domain.
+pub use contract::classes;
+pub use contract::fixtures;
+pub use contract::instances;
+pub use contract::lifecycle;
+pub use contract::loader;
+pub use contract::nodes;
+pub use contract::relationship;
+pub use contract::statement;
+pub use contract::vocabulary;
+
+// The public API, at its old top-level paths.
+pub use contract::classes::{ContractClass, EXPECTED_CANARY_PHRASE};
+pub use contract::contract::Contract;
+pub use contract::fixtures::{Fixture, FixtureCategory};
+pub use contract::instances::{ContractInstance, InstanceRegistry};
+pub use contract::lifecycle::{AuthorityRole, Lifecycle, LifecycleState};
+pub use contract::relationship::RelationshipType;
+pub use contract::statement::Statement;
+pub use contract::vocabulary::Vocabulary;
+pub use outcomes::ExecutionOutcome;

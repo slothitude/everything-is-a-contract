@@ -239,4 +239,174 @@ mod tests {
         }
         assert!(saw_contract_schema, "contract.schema.json must exist");
     }
+
+    /// us1-spec §3: a contract carrying the full universal envelope parses,
+    /// validates and round-trips through the loader.
+    #[test]
+    fn contract_with_full_universal_envelope_parses_and_validates() {
+        let json = r#"{
+            "contract_id": "envelope-operation-v1",
+            "contract_type": "operation",
+            "title": "Envelope Operation",
+            "version": "1.0.0",
+            "owner": "p1",
+            "parties": [{"party_id": "p1", "role": "responsible authority", "name": null}],
+            "subject": "s",
+            "definitions": [],
+            "inputs": {
+                "engine_id": { "type": "identifier", "description": "The governed engine." }
+            },
+            "outputs": {
+                "status": { "type": "string", "description": null }
+            },
+            "preconditions": [
+                { "condition": "cond-production-mode", "description": "checked before execution" }
+            ],
+            "obligations": [],
+            "permissions": [],
+            "prohibitions": [],
+            "invariants": [
+                { "invariant_id": "inv-temperature-bounded", "expression": "the engine temperature stays within its rated band" }
+            ],
+            "conditions": [
+                { "condition_id": "cond-production-mode", "expression": "the plant is in production mode", "applies_to": null }
+            ],
+            "exceptions": [],
+            "transitions": [
+                { "from": "ACTIVE", "to": "SUSPENDED", "required_authority": "OPERATOR" }
+            ],
+            "dependencies": [],
+            "evidence": [],
+            "postconditions": [
+                { "condition": "cond-production-mode", "description": null }
+            ],
+            "failure_conditions": [
+                { "condition": "cond-production-mode", "description": null }
+            ],
+            "lifecycle": {"current_state": "DRAFT", "history": []},
+            "effective_at": "2026-12-20T00:00:00Z",
+            "expires_at": null,
+            "revocation": {"revocable": true, "conditions": [], "revoked_at": null, "revoked_by": null, "reason": null},
+            "validation": {"requirements": []}
+        }"#;
+        let contract = parse_contract(json).expect("full envelope contract");
+        assert_eq!(contract.inputs["engine_id"].io_type, "identifier");
+        assert_eq!(contract.outputs["status"].io_type, "string");
+        assert_eq!(contract.preconditions[0].condition, "cond-production-mode");
+        assert_eq!(contract.invariants[0].invariant_id, "inv-temperature-bounded");
+        assert_eq!(contract.transitions[0].from.as_str(), "ACTIVE");
+        assert_eq!(contract.transitions[0].to.as_str(), "SUSPENDED");
+        assert_eq!(contract.postconditions[0].condition, "cond-production-mode");
+        assert_eq!(contract.failure_conditions[0].condition, "cond-production-mode");
+
+        // Serialises back and re-parses identically.
+        let serialised = serde_json::to_string(&contract).expect("serialise");
+        let back = parse_contract(&serialised).expect("round-trip");
+        assert_eq!(back, contract);
+    }
+
+    /// us1-spec §3: the envelope is common, but not every contract contains
+    /// every field — absent envelope fields default to empty.
+    #[test]
+    fn envelope_fields_default_to_empty_when_absent() {
+        let json = r#"{
+            "contract_id": "no-envelope",
+            "contract_type": "operating",
+            "title": "No envelope",
+            "version": "1.0.0",
+            "owner": "p1",
+            "parties": [{"party_id": "p1", "role": "owner", "name": null}],
+            "subject": "s",
+            "definitions": [],
+            "obligations": [],
+            "permissions": [],
+            "prohibitions": [],
+            "conditions": [],
+            "exceptions": [],
+            "dependencies": [],
+            "evidence": [],
+            "lifecycle": {"current_state": "DRAFT", "history": []},
+            "effective_at": "2026-12-20T00:00:00Z",
+            "expires_at": null,
+            "revocation": {"revocable": true, "conditions": [], "revoked_at": null, "revoked_by": null, "reason": null},
+            "validation": {"requirements": []}
+        }"#;
+        let contract = parse_contract(json).expect("contract without envelope");
+        assert!(contract.inputs.is_empty());
+        assert!(contract.outputs.is_empty());
+        assert!(contract.preconditions.is_empty());
+        assert!(contract.invariants.is_empty());
+        assert!(contract.transitions.is_empty());
+        assert!(contract.postconditions.is_empty());
+        assert!(contract.failure_conditions.is_empty());
+    }
+
+    /// A transition rule naming a state outside the lifecycle state set is
+    /// rejected (us1-spec §3: transition rules name lifecycle states).
+    #[test]
+    fn transition_rule_with_unknown_state_is_rejected() {
+        let json = r#"{
+            "contract_id": "bad-transition",
+            "contract_type": "operating",
+            "title": "Bad transition",
+            "version": "1.0.0",
+            "owner": "p1",
+            "parties": [{"party_id": "p1", "role": "owner"}],
+            "subject": "s",
+            "definitions": [],
+            "obligations": [],
+            "permissions": [],
+            "prohibitions": [],
+            "conditions": [],
+            "exceptions": [],
+            "transitions": [
+                { "from": "TELEPORTED", "to": "ACTIVE", "required_authority": "OPERATOR" }
+            ],
+            "dependencies": [],
+            "evidence": [],
+            "lifecycle": {"current_state": "DRAFT", "history": []},
+            "effective_at": "2026-12-20T00:00:00Z",
+            "expires_at": null,
+            "revocation": {"revocable": true, "conditions": []},
+            "validation": {"requirements": []}
+        }"#;
+        let err = parse_contract(json).expect_err("unknown transition state must be rejected");
+        assert!(matches!(err, EicError::Json(_)));
+        assert!(err.to_string().contains("TELEPORTED"), "message: {err}");
+    }
+
+    /// contract.schema.json defines the seven us1-spec §3 envelope fields as
+    /// optional properties (the envelope is common; not every contract
+    /// carries every field).
+    #[test]
+    fn schema_covers_universal_envelope_fields() {
+        let path = contracts_dir().join("schema").join("contract.schema.json");
+        let text = std::fs::read_to_string(&path).expect("readable schema");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("valid JSON schema");
+        let required: Vec<&str> = value["required"]
+            .as_array()
+            .expect("required array")
+            .iter()
+            .map(|v| v.as_str().expect("string"))
+            .collect();
+        let props = value["properties"].as_object().expect("properties");
+        for field in [
+            "inputs",
+            "outputs",
+            "preconditions",
+            "invariants",
+            "transitions",
+            "postconditions",
+            "failure_conditions",
+        ] {
+            assert!(
+                props.contains_key(field),
+                "contract.schema.json missing envelope field '{field}'"
+            );
+            assert!(
+                !required.contains(&field),
+                "envelope field '{field}' must stay optional (us1-spec §3)"
+            );
+        }
+    }
 }

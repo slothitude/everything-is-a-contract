@@ -1,15 +1,18 @@
-//! The general contract model (spec.md §3).
+//! The general contract model (spec.md §3), extended with the universal
+//! contract envelope (us1-spec §3).
 //!
-//! One Rust type per §3 field group, mirroring `contracts/schema/*.schema.json`.
+//! One Rust type per field group, mirroring `contracts/schema/*.schema.json`.
 //! `Contract::validate` enforces the same structural rules the JSON Schema
 //! states, plus the cross-references a schema cannot express (owner is a
-//! party, clause conditions resolve, permission has an authority, ...).
+//! party, clause conditions resolve, permission has an authority, envelope
+//! condition references resolve, transition rules name lifecycle states, ...).
 
 use crate::error::{EicError, EicResult};
-use crate::lifecycle::Lifecycle;
+use crate::lifecycle::{AuthorityRole, Lifecycle, LifecycleState};
 use crate::relationship::RelationshipType;
 use crate::vocabulary::Vocabulary;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// A participant (§3 `parties`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -188,7 +191,63 @@ pub struct Validation {
     pub requirements: Vec<ValidationRequirement>,
 }
 
-/// The general contract model: every field of the spec §3 table.
+/// A typed input or output declaration (us1-spec §3 universal envelope
+/// `inputs` / `outputs`). The envelope maps free-form names to these
+/// declarations: every declared value names its data type.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IoDeclaration {
+    /// Declared data type of the value, e.g. `identifier`, `string`, `number`.
+    #[serde(rename = "type")]
+    pub io_type: String,
+    /// What the value means, if stated.
+    pub description: Option<String>,
+}
+
+/// A condition-style envelope entry (us1-spec §3 `preconditions`,
+/// `postconditions` and `failure_conditions`). The referenced condition must
+/// be defined in `Contract::conditions` and resolves exactly like the
+/// condition references on obligations, permissions and prohibitions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConditionReference {
+    /// `condition_id` defined in `Contract::conditions`.
+    pub condition: String,
+    /// What this entry governs at its stage of execution, if stated.
+    pub description: Option<String>,
+}
+
+/// An invariant entry (us1-spec §3 `invariants`): a condition that must hold
+/// at every point the contract governs. Invariants are non-empty.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Invariant {
+    /// Stable invariant id within the contract.
+    pub invariant_id: String,
+    /// English statement of what must always hold; must be non-empty.
+    pub expression: String,
+}
+
+/// A transition rule of the contract's own state machine (us1-spec §3
+/// `transitions`; §6: operational contracts may define their own state
+/// machines). Both states must come from the lifecycle state set, and every
+/// transition names the authority that may perform it (spec §3.2).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StateTransition {
+    /// State the transition starts from.
+    pub from: LifecycleState,
+    /// State the transition moves to.
+    pub to: LifecycleState,
+    /// Authority required to perform the transition.
+    pub required_authority: AuthorityRole,
+}
+
+/// The general contract model: every field of the spec §3 table, extended
+/// with the us1-spec §3 universal envelope fields. The envelope is common,
+/// but not every contract contains every envelope field (us1-spec §3), so
+/// the envelope fields are optional and default to empty; the spec §3
+/// required fields stay required.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Contract {
@@ -208,20 +267,46 @@ pub struct Contract {
     pub subject: String,
     /// Terms and meanings.
     pub definitions: Vec<Definition>,
+    /// Typed input declarations (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub inputs: BTreeMap<String, IoDeclaration>,
+    /// Typed output declarations (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub outputs: BTreeMap<String, IoDeclaration>,
+    /// Conditions that must hold before the governed operation runs
+    /// (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub preconditions: Vec<ConditionReference>,
     /// Required behaviour.
     pub obligations: Vec<Obligation>,
     /// Allowed behaviour.
     pub permissions: Vec<Permission>,
     /// Forbidden behaviour.
     pub prohibitions: Vec<Prohibition>,
+    /// Conditions that must hold at every point the contract governs
+    /// (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub invariants: Vec<Invariant>,
     /// Applicability.
     pub conditions: Vec<Condition>,
     /// Exclusions.
     pub exceptions: Vec<Exception>,
+    /// Transition rules of the contract's own state machine (us1-spec §3
+    /// universal envelope; §6).
+    #[serde(default)]
+    pub transitions: Vec<StateTransition>,
     /// Related contracts (typed relationships).
     pub dependencies: Vec<Dependency>,
     /// Supporting information.
     pub evidence: Vec<Evidence>,
+    /// Conditions checked after the governed operation runs
+    /// (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub postconditions: Vec<ConditionReference>,
+    /// Conditions whose failure routes execution to failure handling
+    /// (us1-spec §3 universal envelope).
+    #[serde(default)]
+    pub failure_conditions: Vec<ConditionReference>,
     /// Current status and transition history.
     pub lifecycle: Lifecycle,
     /// Start of validity (RFC 3339).
@@ -581,6 +666,95 @@ impl Contract {
             }
         }
 
+        // --- universal envelope (us1-spec §3) ------------------------------
+        // The envelope is common, but not every contract contains every
+        // envelope field (us1-spec §3); the fields that are present must
+        // still be well-formed.
+        let check_io_declarations = |declarations: &BTreeMap<String, IoDeclaration>,
+                                     kind: &str|
+         -> EicResult<()> {
+            for (name, declaration) in declarations {
+                if name.trim().is_empty() {
+                    return Err(invalid(format!("{kind} names must be non-empty")));
+                }
+                if !non_empty(&declaration.io_type) {
+                    return Err(invalid(format!(
+                        "{kind} '{name}' must declare a non-empty type"
+                    )));
+                }
+                if let Some(description) = &declaration.description {
+                    if !non_empty(description) {
+                        return Err(invalid(format!(
+                            "{kind} '{name}' description must be non-empty when present"
+                        )));
+                    }
+                }
+            }
+            Ok(())
+        };
+        check_io_declarations(&self.inputs, "input")?;
+        check_io_declarations(&self.outputs, "output")?;
+
+        // Pre-, post- and failure conditions are condition-style entries:
+        // their references resolve exactly like existing condition refs.
+        let check_envelope_conditions = |entries: &[ConditionReference],
+                                         stage: &str|
+         -> EicResult<()> {
+            for entry in entries {
+                if !condition_ids.contains(&entry.condition.as_str()) {
+                    return Err(dangling("condition", entry.condition.clone()));
+                }
+                if let Some(description) = &entry.description {
+                    if !non_empty(description) {
+                        return Err(invalid(format!(
+                            "{stage} entry for condition '{}' must have a non-empty description when present",
+                            entry.condition
+                        )));
+                    }
+                }
+            }
+            Ok(())
+        };
+        check_envelope_conditions(&self.preconditions, "precondition")?;
+        check_envelope_conditions(&self.postconditions, "postcondition")?;
+        check_envelope_conditions(&self.failure_conditions, "failure condition")?;
+
+        // Invariants are non-empty.
+        let invariant_ids: Vec<&str> = self
+            .invariants
+            .iter()
+            .map(|i| i.invariant_id.as_str())
+            .collect();
+        for invariant in &self.invariants {
+            if !is_valid_identifier(&invariant.invariant_id) {
+                return Err(invalid(format!(
+                    "invariant_id must be a valid identifier, got '{}'",
+                    invariant.invariant_id
+                )));
+            }
+            if !non_empty(&invariant.expression) {
+                return Err(invalid("invariants must be non-empty".to_string()));
+            }
+        }
+        if !all_unique(&invariant_ids) {
+            return Err(invalid("invariant_ids must be unique".to_string()));
+        }
+
+        // Transition rules must name states from the lifecycle state set
+        // (us1-spec §3, §6). Serde already rejects unknown state names on
+        // parsed contracts; this check states the rule for contracts built
+        // programmatically.
+        for transition in &self.transitions {
+            let in_state_set = |state: LifecycleState| LifecycleState::ALL.contains(&state);
+            if !in_state_set(transition.from) || !in_state_set(transition.to) {
+                return Err(invalid(format!(
+                    "transition rule must name states from the lifecycle state set, got {} -> {}",
+                    transition.from.as_str(),
+                    transition.to.as_str()
+                )));
+            }
+        }
+
         Ok(())
     }
 }
@@ -625,6 +799,13 @@ mod tests {
             validation: Validation {
                 requirements: Vec::new(),
             },
+            inputs: BTreeMap::new(),
+            outputs: BTreeMap::new(),
+            preconditions: Vec::new(),
+            invariants: Vec::new(),
+            transitions: Vec::new(),
+            postconditions: Vec::new(),
+            failure_conditions: Vec::new(),
         }
     }
 
@@ -861,5 +1042,166 @@ mod tests {
         }"#;
         let result = serde_json::from_str::<Contract>(json);
         assert!(result.is_err(), "unknown field must be rejected");
+    }
+
+    // --- universal envelope (us1-spec §3) -------------------------------
+
+    /// A contract carrying the full universal envelope validates, serialises
+    /// and round-trips (us1-spec §3 envelope fields).
+    #[test]
+    fn envelope_round_trip_validates_and_serialises() {
+        let mut inputs = BTreeMap::new();
+        inputs.insert(
+            "engine_id".to_string(),
+            IoDeclaration {
+                io_type: "identifier".to_string(),
+                description: Some("The engine the operation governs.".to_string()),
+            },
+        );
+        let mut outputs = BTreeMap::new();
+        outputs.insert(
+            "status".to_string(),
+            IoDeclaration {
+                io_type: "string".to_string(),
+                description: None,
+            },
+        );
+
+        let mut contract = sample_contract();
+        contract.inputs = inputs;
+        contract.outputs = outputs;
+        contract.conditions.push(Condition {
+            condition_id: "cond-production".to_string(),
+            expression: "the plant is in production mode".to_string(),
+            applies_to: None,
+        });
+        contract.preconditions.push(ConditionReference {
+            condition: "cond-production".to_string(),
+            description: Some("checked before the operation runs".to_string()),
+        });
+        contract.invariants.push(Invariant {
+            invariant_id: "inv-temperature-bounded".to_string(),
+            expression: "the engine temperature stays within its rated band".to_string(),
+        });
+        contract.transitions.push(StateTransition {
+            from: LifecycleState::Active,
+            to: LifecycleState::Suspended,
+            required_authority: AuthorityRole::Operator,
+        });
+        contract.postconditions.push(ConditionReference {
+            condition: "cond-production".to_string(),
+            description: None,
+        });
+        contract.failure_conditions.push(ConditionReference {
+            condition: "cond-production".to_string(),
+            description: None,
+        });
+
+        contract
+            .validate()
+            .expect("a contract with the full envelope validates");
+
+        let json = serde_json::to_string(&contract).expect("serialise");
+        for field in [
+            "inputs",
+            "outputs",
+            "preconditions",
+            "invariants",
+            "transitions",
+            "postconditions",
+            "failure_conditions",
+        ] {
+            assert!(json.contains(&format!("\"{field}\"")), "missing {field}");
+        }
+        // Transition rules serialise states in SCREAMING_SNAKE like the
+        // other enums.
+        assert!(json.contains("\"from\":\"ACTIVE\""));
+        assert!(json.contains("\"to\":\"SUSPENDED\""));
+        assert!(json.contains("\"required_authority\":\"OPERATOR\""));
+
+        let back: Contract = serde_json::from_str(&json).expect("deserialise");
+        assert_eq!(back, contract);
+    }
+
+    /// us1-spec §3: the envelope is common, but not every contract contains
+    /// every field — absent envelope fields default to empty.
+    #[test]
+    fn envelope_fields_default_to_empty_when_absent() {
+        let json = r#"{
+            "contract_id": "x1",
+            "contract_type": "t",
+            "title": "t",
+            "version": "1",
+            "owner": "p1",
+            "parties": [{"party_id": "p1", "role": "r"}],
+            "subject": "s",
+            "definitions": [],
+            "obligations": [],
+            "permissions": [],
+            "prohibitions": [],
+            "conditions": [],
+            "exceptions": [],
+            "dependencies": [],
+            "evidence": [],
+            "lifecycle": {"current_state": "DRAFT", "history": []},
+            "effective_at": "2026-12-20T00:00:00Z",
+            "expires_at": null,
+            "revocation": {"revocable": true, "conditions": []},
+            "validation": {"requirements": []}
+        }"#;
+        let contract: Contract = serde_json::from_str(json).expect("parses without envelope");
+        assert!(contract.inputs.is_empty());
+        assert!(contract.outputs.is_empty());
+        assert!(contract.preconditions.is_empty());
+        assert!(contract.invariants.is_empty());
+        assert!(contract.transitions.is_empty());
+        assert!(contract.postconditions.is_empty());
+        assert!(contract.failure_conditions.is_empty());
+        assert!(contract.validate().is_ok());
+    }
+
+    /// Envelope condition references resolve exactly like existing condition
+    /// refs: a precondition naming an undefined condition is rejected.
+    #[test]
+    fn dangling_precondition_reference_is_rejected() {
+        let mut contract = sample_contract();
+        contract.preconditions.push(ConditionReference {
+            condition: "no-such-condition".to_string(),
+            description: None,
+        });
+        let err = contract.validate().expect_err("dangling precondition");
+        assert!(matches!(err, EicError::DanglingReference { kind: "condition", .. }));
+
+        // The same rule holds for postconditions and failure conditions.
+        contract.preconditions.clear();
+        contract.postconditions.push(ConditionReference {
+            condition: "no-such-condition".to_string(),
+            description: None,
+        });
+        assert!(matches!(
+            contract.validate(),
+            Err(EicError::DanglingReference { kind: "condition", .. })
+        ));
+        contract.postconditions.clear();
+        contract.failure_conditions.push(ConditionReference {
+            condition: "no-such-condition".to_string(),
+            description: None,
+        });
+        assert!(matches!(
+            contract.validate(),
+            Err(EicError::DanglingReference { kind: "condition", .. })
+        ));
+    }
+
+    /// Invariants must be non-empty.
+    #[test]
+    fn empty_invariant_is_rejected() {
+        let mut contract = sample_contract();
+        contract.invariants.push(Invariant {
+            invariant_id: "inv-empty".to_string(),
+            expression: "   ".to_string(),
+        });
+        let err = contract.validate().expect_err("empty invariant");
+        assert!(err.to_string().contains("invariants must be non-empty"));
     }
 }

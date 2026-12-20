@@ -90,6 +90,7 @@ impl InstanceRegistry {
 mod tests {
     use super::*;
     use crate::contract::{Party, Revocation, Validation};
+    use std::collections::BTreeMap;
 
     fn minimal_contract() -> Contract {
         Contract {
@@ -125,6 +126,13 @@ mod tests {
             validation: Validation {
                 requirements: Vec::new(),
             },
+            inputs: BTreeMap::new(),
+            outputs: BTreeMap::new(),
+            preconditions: Vec::new(),
+            invariants: Vec::new(),
+            transitions: Vec::new(),
+            postconditions: Vec::new(),
+            failure_conditions: Vec::new(),
         }
     }
 

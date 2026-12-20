@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eic.local/schema/envelope.schema.json",
+  "title": "Universal contract envelope entry types (us1-spec §3: fields every contract may carry — the envelope is common, not every contract contains every field)",
+  "$defs": {
+    "ioDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString",
+          "description": "Declared data type of the value, e.g. identifier, string, number."
+        },
+        "description": {
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+            { "type": "null" }
+          ],
+          "description": "What the value means, if stated."
+        }
+      }
+    },
+    "ioDeclarations": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/ioDeclaration" },
+      "description": "Free-form map of typed input or output declarations (us1-spec §3 inputs/outputs)."
+    },
+    "envelopeCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition"],
+      "properties": {
+        "condition": {
+          "$ref": "common.schema.json#/$defs/identifier",
+          "description": "condition_id defined in the contract's conditions array; must resolve exactly like existing condition refs."
+        },
+        "description": {
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+            { "type": "null" }
+          ],
+          "description": "What this entry governs at its stage of execution, if stated."
+        }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invariant_id", "expression"],
+      "properties": {
+        "invariant_id": {
+          "$ref": "common.schema.json#/$defs/identifier",
+          "description": "Stable invariant id within the contract."
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "English statement of what must always hold; invariants are non-empty."
+        }
+      }
+    },
+    "stateTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "required_authority"],
+      "properties": {
+        "from": {
+          "$ref": "lifecycle.schema.json#/$defs/lifecycleState",
+          "description": "State the transition starts from; must be a lifecycle state (us1-spec §3, §6)."
+        },
+        "to": {
+          "$ref": "lifecycle.schema.json#/$defs/lifecycleState",
+          "description": "State the transition moves to; must be a lifecycle state (us1-spec §3, §6)."
+        },
+        "required_authority": {
+          "$ref": "lifecycle.schema.json#/$defs/authorityRole",
+          "description": "Authority required to perform the transition (spec §3.2)."
+        }
+      }
+    }
+  }
+}

@@ -12,15 +12,15 @@ Derived from [plan.md](plan.md), which derives from [spec.md](spec.md) §15 and 
 
 ## Reconciliation — US1 runtime spec adoption
 
-- [ ] Extend Phase 1 output to the us1-spec §3 universal envelope (`inputs`, `outputs`, `preconditions`, `invariants`, `transitions`, `postconditions`, `failure_conditions`)
-- [ ] Add kernel execution-outcome enum: `ALLOW` `DENY` `REQUIRE_APPROVAL` `REQUIRE_CLARIFICATION` `DEFER` `ESCALATE` `RETRY` `ABORT`
-- [ ] Align engine crate layout with the us1-spec §14 module tree (`contract/ kernel/ state/ events/ models/ loop_runtime/ learning/ ledger/ api/`)
+- [x] Extend Phase 1 output to the us1-spec §3 universal envelope (`inputs`, `outputs`, `preconditions`, `invariants`, `transitions`, `postconditions`, `failure_conditions`) — refs resolve, transitions authority-carried, 72 tests
+- [x] Add kernel execution-outcome enum: `ALLOW` `DENY` `REQUIRE_APPROVAL` `REQUIRE_CLARIFICATION` `DEFER` `ESCALATE` `RETRY` `ABORT` — exactly 8, compile-error on a 9th
+- [x] Align engine crate layout with the us1-spec §14 module tree (`contract/ kernel/ state/ events/ models/ loop_runtime/ learning/ ledger/ api/`)
 
 ## US1 runtime roadmap (us1-spec §17 — technical implementation sequence)
 
 Original spec gates remain the acceptance authority; mapping in plan.md Revision 2.
 
-- [ ] US1-P1 Universal contract foundation — envelope, semantic types, relationships, lifecycle, parser + validator
+- [x] US1-P1 Universal contract foundation — envelope, semantic types, relationships, lifecycle, parser + validator — done via Phase 1 + reconciliation, 72/72 tests
 - [ ] US1-P2 Compiler and IR — typed IR, reference resolution, type-check, compile-once, versioning
 - [ ] US1-P3 Execution kernel — evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling
 - [ ] US1-P4 Event runtime — event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract

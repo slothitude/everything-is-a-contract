@@ -211,9 +211,9 @@ Deliverables: US1 model interface, *Chat integration, contract engine integratio
 
 ## Cross-phase risks and open questions
 
-1. **Godot 4.8 vs installed 4.7.1** — decide before Phase 4 starts; editor work should not begin on an unconfirmed engine version.
+1. **Godot 4.8 vs installed 4.7.1** — **decided 2026-12-20: Godot 4.8.** Rog currently has 4.7.1 installed; Godot 4.8 must be obtained and installed before Phase 4 editor work begins.
 2. **"Qwen3.5-4B" availability** — the name must be verified against current model registries at Phase 7/8 kickoff; the spec itself mandates this check (§11.3).
-3. **6GB VRAM vs 4B LoRA** — measure first; QLoRA, smaller effective batch, offloading, or cloud are the fallbacks. All GPU work goes through the gpu-manager queue; never raw-run on the card.
+3. **6GB VRAM vs 4B LoRA** — **decided 2026-12-20: LoRA (not QLoRA, not cloud).** Actual VRAM consumption must still be measured at Phase 8 kickoff through the gpu-manager queue; if full LoRA demonstrably does not fit 6GB, escalate back to the owner rather than silently switching method. Never raw-run on the card.
 4. **Ledger/schema design drift** — SQLite schema and revision immutability (§14.2) should be designed once in Phases 1/5 to avoid painful migrations later.
 5. **US1:find historical interface** — the spec records that the original interface was not recoverable (§8); the Phase 6 schema is therefore a formalisation to be versioned from day one.
 6. **Canary scope honesty** — the canary verifies prompt assembly and contract presence only (§5); it must never be presented as proof of semantic compliance.

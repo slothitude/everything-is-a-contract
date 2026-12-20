@@ -58,7 +58,7 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 - [x] Retry policy, nested loops with parent accountability (§6.7), outcome records
 - [x] **GATE:** a loop can progress, pause, resume, terminate and report its state without losing history — PASS, 98/98 tests, independently verified 2026-12-20
 
-## Memory slice — contract-governed memory (queued after Phase 2/3 gates)
+## Memory slice — contract-governed memory (in progress: MA ledger → MB find relay)
 
 Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:find); design in plan.md Revision 3.
 
@@ -72,7 +72,8 @@ Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:fin
 
 ## Phase 4 — Contract Editor
 
-- [ ] **GATE (prerequisite):** Godot version decision — 4.8 availability confirmed, or 4.7.1 formally accepted
+- [x] **GATE (prerequisite):** Godot version decision — owner chose Godot 4.8 (2026-12-20)
+- [ ] Install Godot 4.8 on Rog (4.7.1 currently installed) before editor work begins
 - [ ] Godot project skeleton with four-pane layout (§10.1): Tree / Editor / Inspector / Diagnostics
 - [ ] Contract isolation, dependency highlighting, change-impact preview
 - [ ] Prompt assembly viewer and canary monitor
@@ -112,7 +113,7 @@ Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:fin
 ## Phase 8 — Qwen3.5-4B SFT
 
 - [ ] **GATE (prerequisite):** verify "Qwen3.5-4B" availability and toolchain support (Unsloth / HF / TRL / PEFT)
-- [ ] **GATE (prerequisite):** measure actual VRAM on the 6GB card via gpu-manager queue; decide LoRA vs QLoRA vs cloud
+- [ ] **GATE (prerequisite):** measure actual VRAM on the 6GB card via gpu-manager queue — method decided 2026-12-20: **LoRA** (no QLoRA, no cloud); escalate to owner if it does not fit
 - [ ] Training environment set up (queue-compliant)
 - [ ] LoRA run with spec starting config: r16, α32, lr 1e-4, 2 epochs, seq 2048, BF16
 - [ ] Training logs, evaluation report, model comparison

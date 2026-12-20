@@ -15,6 +15,7 @@ pub mod ir;
 pub mod lifecycle;
 pub mod loader;
 pub mod nodes;
+pub mod registry;
 pub mod relationship;
 pub mod statement;
 pub mod vocabulary;
@@ -30,3 +31,7 @@ pub use self::contract::{
 // The compiled IR (us1-spec §4) and the compiler that produces it.
 pub use self::compiler::{CompileError, compile};
 pub use self::ir::{CompiledContract, FailTrigger, FailureRoute, Instr};
+
+// The compile-once registry (US1-P2B): versioned storage of compiled
+// artifacts with dependency-aware staleness and revalidation.
+pub use self::registry::{ContractRegistry, Registration, RegistryError};

@@ -21,7 +21,7 @@ Derived from [plan.md](plan.md), which derives from [spec.md](spec.md) §15 and 
 Original spec gates remain the acceptance authority; mapping in plan.md Revision 2.
 
 - [x] US1-P1 Universal contract foundation — envelope, semantic types, relationships, lifecycle, parser + validator — done via Phase 1 + reconciliation, 72/72 tests
-- [ ] US1-P2 Compiler and IR — typed IR, reference resolution, type-check, compile-once, versioning
+- [x] US1-P2 Compiler and IR — typed IR, reference resolution, type-check, compile-once, versioning — PASS: failed contracts emit no IR; registry caches by (id, hash) with dependency-staleness revalidation over immutable generations; 127/127 tests, verified 2026-12-20
 - [ ] US1-P3 Execution kernel — evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling
 - [ ] US1-P4 Event runtime — event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract
 - [ ] US1-P5 Model integration — request/response schemas, provider adapters, raw-JSON validation, routing, Level 0/1/2

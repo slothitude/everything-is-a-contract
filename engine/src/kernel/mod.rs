@@ -9,6 +9,8 @@
 pub mod authority;
 pub mod boot;
 pub mod evaluator;
+pub mod executor;
+pub mod state;
 
 pub use authority::{ArtifactContext, Fact, FactResolver, Proposal, ProposedAction, authority_gate};
 pub use boot::{
@@ -16,3 +18,5 @@ pub use boot::{
     ContractLoadState, boot_verify, boot_verify_repo, boot_verify_with_order,
 };
 pub use evaluator::{EvalReport, StepResult, TraceStep, evaluate};
+pub use executor::{ExecutionRecord, execute, record_execution, store_from_ledger};
+pub use state::{StateRecord, StateStore};

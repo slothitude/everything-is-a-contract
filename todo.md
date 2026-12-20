@@ -22,7 +22,7 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 
 - [x] US1-P1 Universal contract foundation — envelope, semantic types, relationships, lifecycle, parser + validator — done via Phase 1 + reconciliation, 72/72 tests
 - [x] US1-P2 Compiler and IR — typed IR, reference resolution, type-check, compile-once, versioning — PASS: failed contracts emit no IR; registry caches by (id, hash) with dependency-staleness revalidation over immutable generations; 127/127 tests, verified 2026-12-20
-- [ ] US1-P3 Execution kernel — evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling
+- [x] US1-P3 Execution kernel — evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling — PASS: eager authority gate (unconfirmed → approval, empty claim → deny), unknown-condition ≠ true → clarification, absent permission ≠ permission, prohibitions cannot be overridden, stale → defer; ALLOWed transitions move the state store and land as hash-chained Outcome records with restart recovery; 149/149 tests, verified 2026-12-20
 - [ ] US1-P4 Event runtime — event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract
 - [ ] US1-P5 Model integration — request/response schemas, provider adapters, raw-JSON validation, routing, Level 0/1/2
 - [ ] US1-P6 *Chat integration — participants, message contracts, communication permissions, routing

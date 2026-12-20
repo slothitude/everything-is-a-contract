@@ -1,0 +1,53 @@
+{
+  "contract_id": "memory-loop-gate-accepted",
+  "contract_type": "memory",
+  "title": "Memory Record: Loop Contract Gate Accepted",
+  "version": "1.0.0",
+  "owner": "us1",
+  "parties": [
+    { "party_id": "us1", "role": "kernel authority", "name": "US1 Kernel" },
+    { "party_id": "user", "role": "principal", "name": "User" }
+  ],
+  "subject": "Memory record: the Loop Contract gate has passed and the decision is accepted.",
+  "definitions": [
+    { "term": "decision_status", "meaning": "accepted", "defined_by": "us1" },
+    { "term": "subject", "meaning": "Loop Contract gate passed", "defined_by": "us1" }
+  ],
+  "obligations": [],
+  "permissions": [],
+  "prohibitions": [],
+  "conditions": [],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "engine-operations-v1", "relationship": "REFERENCES", "note": "The memory record references the governing engine operations contract family." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-loop-gate-tests", "description": "Loop contract gate tests pass.", "source": "file://engine/src/loop_runtime/loop_tests.rs", "recorded_at": "2026-12-20T00:00:00Z" },
+    { "evidence_id": "ev-loop-gate-todo", "description": "todo.md Phase 3 GATE line marks the loop contract gate as passed.", "source": "file://todo.md", "recorded_at": "2026-12-20T00:00:00Z" },
+    { "evidence_id": "ev-loop-gate-commit", "description": "Commit 864821e records the loop contract gate pass.", "source": "git://commit/864821e", "recorded_at": "2026-12-20T00:00:00Z" }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T15:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "user", "recorded_at": "2026-12-20T15:05:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T15:10:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T15:10:00Z",
+  "expires_at": null,
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "The loop contract gate evidence is shown to be false."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

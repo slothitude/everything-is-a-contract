@@ -62,9 +62,9 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 
 Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:find); design in plan.md Revision 3.
 
-- [ ] `memory` contract type: schema + Rust MemoryRecord (owner/parties authority, evidence provenance, conditions, expires_at/revocation, lifecycle)
-- [ ] Ledger writer: append-only JSONL, SHA-256 hash chaining (`ledger/records.rs`, `ledger/hashing.rs`)
-- [ ] Kernel-gated writes: memory written only on `ALLOW`; ledger record carries authority + outcome
+- [x] `memory` contract type — governing contract + 2 record instances, loader-validated (typed via Contract envelope; separate schema files deferred — the loader is the validator)
+- [x] Ledger writer: append-only JSONL, SHA-256 hash chaining — `ledger/ledger_engine.rs` (sha2 0.10.9, genesis-linked, `verify_chain`/`verify_file` with `first_bad_seq`)
+- [x] Kernel-gated writes: `append_memory` proceeds only on `ALLOW`; any other outcome → `UnauthorizedWrite`, file untouched
 - [ ] US1:find MVP (`api/systemone.rs`): structured results with provenance + decision_status; exact vs semantic matches; AMBIGUOUS on conflicting versions
 - [ ] Retention: expired/revoked/archived excluded from default retrieval; archive stays in the hash chain
 - [ ] Tests: tamper detection, unauthorised write refused, provenance round-trip, restart recovery, conflict ambiguity

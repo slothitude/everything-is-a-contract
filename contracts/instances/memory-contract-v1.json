@@ -1,0 +1,161 @@
+{
+  "contract_id": "memory-contract-v1",
+  "contract_type": "memory",
+  "title": "Memory Contract",
+  "version": "1.0.0",
+  "owner": "us1",
+  "parties": [
+    { "party_id": "us1", "role": "kernel authority", "name": "US1 Kernel" },
+    { "party_id": "user", "role": "principal", "name": "User" }
+  ],
+  "subject": "Memory: every write carries provenance, is authorised by the kernel on ALLOW, and is kept in the append-only ledger.",
+  "definitions": [
+    { "term": "memory", "meaning": "The kernel-authorised record of decisions and their evidence, kept in the append-only ledger.", "defined_by": "us1" },
+    { "term": "provenance", "meaning": "The writing authority, the authorising outcome and the evidence attached to every memory write.", "defined_by": "us1" }
+  ],
+  "obligations": [
+    {
+      "obligation_id": "obl-memory-provenance",
+      "function": "REQUIRE",
+      "statement": "Every memory write must carry provenance: the writing authority, the authorising outcome and the evidence behind the proposal.",
+      "subject": "us1",
+      "action": "record_memory_provenance",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "a memory write without provenance is a breach of this contract"
+    },
+    {
+      "obligation_id": "obl-memory-write-via-ledger-on-allow",
+      "function": "REQUIRE",
+      "statement": "Memory writes happen only through the append-only ledger and only when the kernel outcome is ALLOW.",
+      "subject": "us1",
+      "action": "write_memory_via_ledger_on_allow",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "an unauthorised or off-ledger write is a breach of this contract"
+    },
+    {
+      "obligation_id": "obl-memory-retention",
+      "function": "REQUIRE",
+      "statement": "Retention terms recorded with a memory entry are honoured: memory kept past its declared terms must be re-authorised.",
+      "subject": "us1",
+      "action": "honour_retention",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "retaining memory past its declared terms is a breach of this contract"
+    }
+  ],
+  "permissions": [
+    {
+      "permission_id": "perm-kernel-memory-write",
+      "function": "PERMIT",
+      "statement": "The us1 kernel may write to memory when the kernel outcome is ALLOW and the write names its authority.",
+      "subject": "us1",
+      "action": "write_memory",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-user-memory-read",
+      "function": "PERMIT",
+      "statement": "The user may read the memory ledger.",
+      "subject": "user",
+      "action": "read_memory",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [
+    {
+      "prohibition_id": "proh-write-outside-ledger",
+      "function": "PROHIBIT",
+      "statement": "No party may write to memory outside the append-only ledger.",
+      "subject": "us1",
+      "action": "write_memory_outside_ledger",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "an off-ledger memory write is a breach of this contract"
+    },
+    {
+      "prohibition_id": "proh-retention-bypass",
+      "function": "PROHIBIT",
+      "statement": "No party may bypass retention: expired or superseded memory must not be quietly extended.",
+      "subject": "us1",
+      "action": "bypass_retention",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "a retention bypass is a breach of this contract"
+    },
+    {
+      "prohibition_id": "proh-learning-mutates-memory-contracts",
+      "function": "PROHIBIT",
+      "statement": "The learning loop must not mutate memory contracts; it may only propose changes through the kernel.",
+      "subject": "us1",
+      "action": "learning_mutates_memory_contracts",
+      "object": "memory",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "us1",
+      "evidence": [],
+      "consequence": "a learning mutation of memory contracts is a breach of this contract"
+    }
+  ],
+  "conditions": [],
+  "exceptions": [],
+  "invariants": [
+    { "invariant_id": "inv-presence-is-not-authorisation", "expression": "presence is not authorisation" },
+    { "invariant_id": "inv-proposal-is-not-decision", "expression": "an unaccepted proposal is not an accepted decision" }
+  ],
+  "dependencies": [
+    { "target_contract_id": "engine-operations-v1", "relationship": "REFERENCES", "note": "The memory contract references the engine operations contract, the existing instance it joins in the contracts directory." }
+  ],
+  "evidence": [],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T12:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "user", "recorded_at": "2026-12-20T14:00:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T15:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T15:00:00Z",
+  "expires_at": null,
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "A provenance breach: a memory write recorded without authority or authorising outcome.",
+      "An off-ledger memory write discovered in the repository."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

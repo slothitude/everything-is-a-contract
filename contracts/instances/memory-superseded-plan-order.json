@@ -1,0 +1,51 @@
+{
+  "contract_id": "memory-superseded-plan-order",
+  "contract_type": "memory",
+  "title": "Memory Record: Superseded Spec Build Order",
+  "version": "1.0.0",
+  "owner": "us1",
+  "parties": [
+    { "party_id": "us1", "role": "kernel authority", "name": "US1 Kernel" },
+    { "party_id": "user", "role": "principal", "name": "User" }
+  ],
+  "subject": "Memory record: the original spec build order has been superseded.",
+  "definitions": [
+    { "term": "decision_status", "meaning": "superseded", "defined_by": "us1" },
+    { "term": "subject", "meaning": "The original spec §15 build order is superseded by the US1 §17 build sequence.", "defined_by": "us1" }
+  ],
+  "obligations": [],
+  "permissions": [],
+  "prohibitions": [],
+  "conditions": [],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "engine-operations-v1", "relationship": "REFERENCES", "note": "The memory record references the governing engine operations contract family." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-superseded-plan-revision", "description": "plan.md Revision 2 section records the superseded build order.", "source": "file://plan.md", "recorded_at": "2026-12-20T00:00:00Z" }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T15:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "user", "recorded_at": "2026-12-20T15:05:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "us1", "recorded_at": "2026-12-20T15:10:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T15:10:00Z",
+  "expires_at": null,
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "The supersession evidence is shown to be false."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

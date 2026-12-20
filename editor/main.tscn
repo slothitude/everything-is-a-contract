@@ -1,0 +1,62 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="RootSplit" type="VSplitContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offset = 560
+
+[node name="TopHSplit" type="HSplitContainer" parent="RootSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+split_offset = 240
+
+[node name="ContractTree" type="Tree" parent="RootSplit/TopHSplit"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CentreHSplit" type="HSplitContainer" parent="RootSplit/TopHSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+split_offset = 880
+
+[node name="ContractView" type="TextEdit" parent="RootSplit/TopHSplit/CentreHSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+editable = false
+
+[node name="InspectorScroll" type="ScrollContainer" parent="RootSplit/TopHSplit/CentreHSplit"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="InspectorRows" type="VBoxContainer" parent="RootSplit/TopHSplit/CentreHSplit/InspectorScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Diagnostics" type="RichTextLabel" parent="RootSplit"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+selection_enabled = true

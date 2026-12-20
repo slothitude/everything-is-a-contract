@@ -2,11 +2,13 @@
 
 **Project:** EIC / Universal SystemOne
 **Source of truth:** [spec.md](spec.md) — founding architecture, saved verbatim 2026-12-20. This plan does not alter it.
+**Technical authority:** [us1-spec.md](us1-spec.md) — US1 runtime implementation spec, saved verbatim 2026-12-20.
 **Derived:** [plan.md](plan.md) (this file) · [todo.md](todo.md) (live task tracker)
 
-## How the three documents relate
+## How the four documents relate
 
 - **spec.md** — canonical requirements and architecture (§1–§18). Never edited during implementation; changes go through a new version, per spec §3.2 and §14.2.
+- **us1-spec.md** — technical implementation spec for the US1 runtime (§1–§18): universal envelope, compiler/IR, kernel, events, model interface, persistence, performance, roadmap. Governs how the runtime is built; spec.md remains the authority on identity, meaning, the four foundational contracts, the canary and US1:find.
 - **plan.md** — how and in what order we build it: phases, deliverables, acceptance gates, risks. This file.
 - **todo.md** — the current actionable checklist, derived from this plan. Updated as work proceeds.
 
@@ -30,7 +32,36 @@ All work is bound by spec §16 (fundamental architectural rules). Two that shape
 
 ---
 
-## Build order (spec §15 sequence, unchanged)
+## Revision 2 — US1 runtime spec incorporated (2026-12-20)
+
+us1-spec.md is now the technical implementation spec for the runtime. Its §17 roadmap re-sequences the build as follows, superseding the original order below; the acceptance gates from spec §15 remain the completion authority.
+
+| US1 phase (us1-spec §17) | Scope | Absorbs from the original order |
+|---|---|---|
+| US1-P1 Universal contract foundation | Universal envelope (us1-spec §3), semantic vocabulary, relationship types, lifecycle, parser + validator | P1 contract language + first half of P5 Rust engine |
+| US1-P2 Compiler and IR | Typed IR, reference resolution, type-checking, compile-once, contract versioning | new |
+| US1-P3 Execution kernel | Evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling | second half of P5 |
+| US1-P4 Event runtime | Event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract | P3 Loop Contract + new event runtime |
+| US1-P5 Model integration | Universal model request/response schemas, provider adapters, raw-JSON validation, routing, Level 0/1/2 execution | part of P12 runtime integration |
+| US1-P6 *Chat integration | Participants, message contracts, communication permissions, message routing | rest of P12 |
+| US1-P7 Learning | Contractual datasets, Qwen3.5-4B SFT, simulated contract environment, preference optimisation, RL | P7–P11 |
+| US1-P8 Editor and visualisation | Contract Tree, editor, relationship graph, state machine editor, diagnostics, execution tracing | P4 Godot editor |
+
+Retained from spec.md, outside the US1 roadmap (still required):
+
+- **Four foundational contracts + canary boot** (spec §4–§5) — boot integrity is not covered by us1-spec.
+- **US1:find retrieval** (spec §8) — cross-conversation retrieval with provenance; integrates as a US1 operation after US1-P5.
+
+Reconciliation decisions:
+
+1. **Universal envelope adoption** — Phase 1 output will be extended to the us1-spec §3 envelope: `inputs`, `outputs`, `preconditions`, `invariants`, `transitions`, `postconditions`, `failure_conditions` added to the spec §3 fields. The 12-function vocabulary is identical in both documents; lifecycles are compatible; the 13 relationship types remain the superset.
+2. **Execution outcomes** — the kernel outcome enum from us1-spec §5 (`ALLOW`, `DENY`, `REQUIRE_APPROVAL`, `REQUIRE_CLARIFICATION`, `DEFER`, `ESCALATE`, `RETRY`, `ABORT`) joins the contract language.
+3. **Crate layout** — the engine grows toward the us1-spec §14 module layout (`contract/ kernel/ state/ events/ models/ loop_runtime/ learning/ ledger/ api/`); current Phase 1–3 work is placed accordingly.
+4. **Persistence** — SQLite registry + append-only hashed JSONL ledger (us1-spec §13) lands with US1-P3/P4.
+
+---
+
+## Build order — original sequence (spec §15; superseded by Revision 2 mapping, kept for gate traceability)
 
 ### Phase 1 — Contract language (spec §2, §3, §9)
 
@@ -167,6 +198,8 @@ Deliverables: US1 model interface, *Chat integration, contract engine integratio
 4. **Ledger/schema design drift** — SQLite schema and revision immutability (§14.2) should be designed once in Phases 1/5 to avoid painful migrations later.
 5. **US1:find historical interface** — the spec records that the original interface was not recoverable (§8); the Phase 6 schema is therefore a formalisation to be versioned from day one.
 6. **Canary scope honesty** — the canary verifies prompt assembly and contract presence only (§5); it must never be presented as proof of semantic compliance.
+7. **Envelope reconciliation** — Phase 1 schemas/types must be extended to the us1-spec §3 universal envelope before compiler/IR work (US1-P2) starts, or two contract representations will fork.
+8. **Benchmarks before optimisation** — us1-spec §16 requires the benchmark harness early in kernel work; do not tune before measuring, and never confuse model inference latency with kernel execution latency.
 
 ## End state (spec §18)
 

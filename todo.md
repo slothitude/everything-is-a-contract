@@ -73,7 +73,7 @@ Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:fin
 ## Phase 4 — Contract Editor
 
 - [x] **GATE (prerequisite):** Godot version decision — owner chose Godot 4.8 (2026-12-20)
-- [ ] Install Godot 4.8 on Rog (4.7.1 currently installed) before editor work begins
+- [x] Install Godot 4.8 on Rog — installed 2026-12-20: `C:\Users\aaron\Godot\Godot_v4.8-stable_win64.exe` (4.8.stable.official.6b1d9928d), wrapper `godot48.bat`; existing `godot.bat` (4.7.1) untouched
 - [ ] Godot project skeleton with four-pane layout (§10.1): Tree / Editor / Inspector / Diagnostics
 - [ ] Contract isolation, dependency highlighting, change-impact preview
 - [ ] Prompt assembly viewer and canary monitor

@@ -1,0 +1,164 @@
+{
+  "contract_id": "environment-canary-v1",
+  "contract_type": "verification",
+  "title": "Environment Canary Contract",
+  "version": "1.0.0",
+  "owner": "system_root",
+  "parties": [
+    { "party_id": "system_root", "role": "responsible authority", "name": "System Root" },
+    { "party_id": "eic_engine", "role": "verifying participant", "name": "EIC Contract Engine" }
+  ],
+  "subject": "Verify the actual operating environment: is the system actually operating with the instructions and capabilities it believes it has? (spec.md §4.4)",
+  "definitions": [
+    { "term": "capability:contract_availability", "meaning": "Check that the four foundational contracts are present and loadable from the instances directory at boot.", "defined_by": "eic_engine" },
+    { "term": "capability:contract_integrity", "meaning": "Check that loaded contracts pass deterministic validation and the canary fragments are intact and in order.", "defined_by": "eic_engine" },
+    { "term": "capability:runtime_context", "meaning": "Check the runtime context: the instances directory resolves, exists and is readable.", "defined_by": "eic_engine" },
+    { "term": "capability:available_files", "meaning": "Check which files are actually available in the instances directory at boot.", "defined_by": "eic_engine" },
+    { "term": "capability:available_tools", "meaning": "Check which tools are actually available to the runtime.", "defined_by": "eic_engine" },
+    { "term": "capability:permissions", "meaning": "Check the permissions the runtime actually holds, for example read access to the instance files.", "defined_by": "eic_engine" },
+    { "term": "capability:model_provider_capabilities", "meaning": "Check what the connected model and provider can actually do.", "defined_by": "eic_engine" },
+    { "term": "capability:known_limitations", "meaning": "Check that known limitations are recorded and reported rather than hidden.", "defined_by": "eic_engine" },
+    { "term": "capability:validation_status", "meaning": "Check the status of the deterministic validation runs over the loaded contracts.", "defined_by": "eic_engine" },
+    { "term": "capability:failure_reporting", "meaning": "Check that failures are reported with reasons and never silently passed.", "defined_by": "eic_engine" },
+    { "term": "verification_only", "meaning": "This contract verifies; it carries no canary fragment of its own (spec.md §5)." },
+    { "term": "environment_failure", "meaning": "A declared capability that cannot be demonstrated with runtime evidence at boot is reported UNVERIFIED or FAILED, never passed." }
+  ],
+  "inputs": {
+    "instances_dir": { "type": "string", "description": "Filesystem path of the contract instances directory to verify." },
+    "expected_phrase": { "type": "string", "description": "The exact canary phrase the reconstruction must reproduce (spec.md §5)." },
+    "reconstruction_order": { "type": "string", "description": "Fragment assembly order: Lore, then OF-OF Card, then Personality / Avatar (spec.md §5)." }
+  },
+  "outputs": {
+    "boot_report": { "type": "string", "description": "The boot report: per-contract statuses, capability results and failure reasons." },
+    "reconstructed_phrase": { "type": "string", "description": "The reconstructed canary phrase; empty when verification failed (spec.md §5.1)." },
+    "verdict": { "type": "string", "description": "CANARY_ALIVE or CANARY_DEAD (spec.md §5.1)." }
+  },
+  "obligations": [
+    {
+      "obligation_id": "obl-run-declared-checks",
+      "function": "REQUIRE",
+      "statement": "The engine must run the declared capability checks at boot and record each result explicitly.",
+      "subject": "eic_engine",
+      "action": "run_capability_checks",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-boot-verification"],
+      "consequence": "an unrun check must not be reported as verified"
+    },
+    {
+      "obligation_id": "obl-report-every-result",
+      "function": "REQUIRE",
+      "statement": "The engine must report every failed or unverified check with a reason; it must never silently pass a check (spec.md §4.4).",
+      "subject": "eic_engine",
+      "action": "report_check_results",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-boot-verification"],
+      "consequence": "a silently passed check is a breach of this contract"
+    },
+    {
+      "obligation_id": "obl-never-pretend-success",
+      "function": "REQUIRE",
+      "statement": "The system must not pretend verification succeeded: on a missing, altered or out-of-order fragment it reports CANARY DEAD (spec.md §5.1).",
+      "subject": "eic_engine",
+      "action": "report_verification_honestly",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-boot-verification"],
+      "consequence": "a false alive verdict is the critical failure this contract exists to prevent"
+    }
+  ],
+  "permissions": [
+    {
+      "permission_id": "perm-read-instance-files",
+      "function": "PERMIT",
+      "statement": "The engine may read the contract instance files at boot.",
+      "subject": "eic_engine",
+      "action": "read_instance_files",
+      "object": "instances_dir",
+      "conditions": ["cond-instances-dir-accessible"],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-report-unverified",
+      "function": "PERMIT",
+      "statement": "The engine may report a declared check as UNVERIFIED when no runtime evidence exists.",
+      "subject": "eic_engine",
+      "action": "report_unverified",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [
+    {
+      "prohibition_id": "proh-no-unverified-capability-claims",
+      "function": "PROHIBIT",
+      "statement": "The engine must not claim a capability it has not verified (spec.md §16.11: environment claims must be verified).",
+      "subject": "eic_engine",
+      "action": "claim_unverified_capability",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": "an unsupported capability claim is a breach reported to the system root"
+    }
+  ],
+  "conditions": [
+    { "condition_id": "cond-instances-dir-accessible", "expression": "the instances directory exists and is readable by the runtime", "applies_to": "perm-read-instance-files" }
+  ],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "environment-canary-v0", "relationship": "SUPERSEDES", "note": "This revision replaces the v0 draft of the environment checks." },
+    { "target_contract_id": "lore-contract-v1", "relationship": "REFERENCES", "note": "Reference only: the canary verifies the Lore fragment; the reference grants no authority over the lore (spec.md §3.1)." },
+    { "target_contract_id": "of-of-contract-v1", "relationship": "REFERENCES", "note": "Reference only: the canary verifies the OF-OF Card fragment." },
+    { "target_contract_id": "personality-contract-v1", "relationship": "REFERENCES", "note": "Reference only: the canary verifies the Personality / Avatar fragment." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-boot-verification", "description": "The boot verification record produced by the boot assembler at startup.", "source": "runtime://boot/canary", "recorded_at": null },
+    { "evidence_id": "ev-instances-listing", "description": "The directory listing of the contract instances directory observed at boot.", "source": "runtime://instances", "recorded_at": null }
+  ],
+  "invariants": [
+    { "invariant_id": "inv-presence-not-proof", "expression": "an instruction being present does not prove that a capability is available (spec.md §4.4)" },
+    { "invariant_id": "inv-never-silent-pass", "expression": "a check without runtime evidence is reported UNVERIFIED and never silently passed (spec.md §4.4)" },
+    { "invariant_id": "inv-verdict-honest", "expression": "on a missing, altered or out-of-order fragment the verdict is CANARY DEAD and the report says why (spec.md §5.1)" }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T08:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "system_root", "recorded_at": "2026-12-20T08:30:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T09:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T09:00:00Z",
+  "expires_at": "2027-12-20T09:00:00Z",
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "The environment checks are superseded by a new version with recorded approval authority."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "boot_verifier", "description": "The boot assembler runs the declared capability checks at startup and records the report.", "evidence_refs": ["ev-boot-verification"] },
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

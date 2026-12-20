@@ -41,13 +41,13 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 
 ## Phase 2 — Four foundational contracts
 
-- [ ] Lore Contract (§4.1) with fragment `supercalifra`
-- [ ] OF-OF Card Contract (§4.2) with fragment `gilisticexpia`
-- [ ] Personality/Avatar Contract (§4.3) with fragment `lidocious`
-- [ ] Environment Canary Contract (§4.4) — verification only, no fragment
-- [ ] Boot sequence per §5.1: load → verify → reconstruct Lore→OF-OF→Personality → compare exact phrase → verify capabilities → report
-- [ ] `CANARY DEAD` reporting on missing, altered or out-of-order fragment (never silently pass)
-- [ ] **GATE:** all four contracts remain independent and are assembled predictably
+- [x] Lore Contract (§4.1) with fragment `supercalifra`
+- [x] OF-OF Card Contract (§4.2) with fragment `gilisticexpia`
+- [x] Personality/Avatar Contract (§4.3) with fragment `lidocious`
+- [x] Environment Canary Contract (§4.4) — verification only, no fragment; ten `capability:*` checks declared
+- [x] Boot sequence per §5.1: load → verify → reconstruct Lore→OF-OF→Personality → compare exact phrase → verify capabilities → report
+- [x] `CANARY DEAD` reporting on missing, altered or out-of-order fragment (never silently pass) — phrase suppressed on any dead verdict
+- [x] **GATE:** all four contracts remain independent and are assembled predictably — PASS, 79/79 tests, independently verified 2026-12-20
 
 ## Phase 3 — Loop Contract
 

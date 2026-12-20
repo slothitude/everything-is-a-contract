@@ -1,0 +1,161 @@
+{
+  "contract_id": "lore-contract-v1",
+  "contract_type": "foundational",
+  "title": "Lore Contract",
+  "version": "1.0.0",
+  "owner": "system_root",
+  "parties": [
+    { "party_id": "system_root", "role": "responsible authority", "name": "System Root" },
+    { "party_id": "lore_keeper", "role": "steward of the lore", "name": "Lore Keeper" },
+    { "party_id": "eic_engine", "role": "bound participant", "name": "EIC Contract Engine" }
+  ],
+  "subject": "Identity, meaning and continuity of the Everything Is a Contract system: what this system is, and what everything means within it (spec.md §4.1).",
+  "definitions": [
+    { "term": "identity", "meaning": "The stable self of the system: what it is, as established by its contracts and its recorded history.", "defined_by": "system_root" },
+    { "term": "purpose", "meaning": "Why the system exists, as recorded in the lore; the model interprets purpose, the lore owns it.", "defined_by": "system_root" },
+    { "term": "lore", "meaning": "The recorded body of identity, history, concepts, terminology, definitions, relationships and canonical decisions owned by this contract.", "defined_by": "system_root" },
+    { "term": "concept", "meaning": "An idea the system works with, established in the lore with a stable meaning and an owner.", "defined_by": "lore_keeper" },
+    { "term": "terminology", "meaning": "The set of defined terms the system relies on; a term must be defined in the lore before other contracts reference it.", "defined_by": "lore_keeper" },
+    { "term": "canonical_decision", "meaning": "A decision recorded in the lore with its authority and evidence. Until so recorded, a statement is a proposal, not a decision (spec.md §16.17).", "defined_by": "system_root" },
+    { "term": "relationship", "meaning": "A typed connection between identities, concepts or contracts; relationship types are fixed by spec.md §3.1 and ownership is not reference.", "defined_by": "lore_keeper" },
+    { "term": "canary_fragment", "meaning": "supercalifra", "defined_by": "system_root" }
+  ],
+  "obligations": [
+    {
+      "obligation_id": "obl-record-canonical-decisions",
+      "function": "REQUIRE",
+      "statement": "The lore keeper must record every canonical decision in the lore, with its authority and evidence, before the system treats it as settled truth.",
+      "subject": "lore_keeper",
+      "action": "record_canonical_decision",
+      "object": "lore",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-lore-ledger"],
+      "consequence": "an unrecorded decision remains a proposal and must not be treated as canonical"
+    },
+    {
+      "obligation_id": "obl-preserve-history",
+      "function": "REQUIRE",
+      "statement": "The lore keeper must preserve the recorded history of the system without silent alteration.",
+      "subject": "lore_keeper",
+      "action": "preserve_history",
+      "object": "lore",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-lore-ledger"],
+      "consequence": "silent alteration of recorded history is a breach reportable to the system root"
+    },
+    {
+      "obligation_id": "obl-define-before-use",
+      "function": "REQUIRE",
+      "statement": "The lore keeper must define every term the system relies on before other contracts reference it.",
+      "subject": "lore_keeper",
+      "action": "define_term",
+      "object": "terminology",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": "an undefined term is a dangling reference the deterministic engine rejects"
+    }
+  ],
+  "permissions": [
+    {
+      "permission_id": "perm-define-terminology",
+      "function": "PERMIT",
+      "statement": "The lore keeper may define new terminology and concepts within the system's scope.",
+      "subject": "lore_keeper",
+      "action": "define_term",
+      "object": "terminology",
+      "conditions": ["cond-within-system-scope"],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-record-decision",
+      "function": "PERMIT",
+      "statement": "The system root may record a canonical decision proposed by any participant.",
+      "subject": "system_root",
+      "action": "record_canonical_decision",
+      "object": "lore",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-lore-ledger"],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [
+    {
+      "prohibition_id": "proh-no-silent-rewrite",
+      "function": "PROHIBIT",
+      "statement": "No participant may silently rewrite an established definition, concept or canonical decision (spec.md §16.18).",
+      "subject": "participant",
+      "action": "rewrite_canonical_record",
+      "object": "lore",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": "changes go through a new version with recorded authority; a silent rewrite is a breach"
+    },
+    {
+      "prohibition_id": "proh-no-invented-identity",
+      "function": "PROHIBIT",
+      "statement": "No model may invent system identity or purpose that the lore does not record.",
+      "subject": "model",
+      "action": "assert_identity",
+      "object": "identity",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": "an invented identity is a proposal at most and must not be treated as the system's identity"
+    }
+  ],
+  "conditions": [
+    { "condition_id": "cond-within-system-scope", "expression": "the terminology or concept concerns the EIC system's own identity, meaning or history", "applies_to": "perm-define-terminology" }
+  ],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "lore-contract-v0", "relationship": "SUPERSEDES", "note": "This revision replaces the v0 draft of the lore." },
+    { "target_contract_id": "environment-canary-v1", "relationship": "VERIFIED_BY", "note": "Boot verification confirms this contract is present, intact and assembled in order (spec.md §5.1)." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-lore-ledger", "description": "The lore ledger recording canonical decisions with their authority and provenance.", "source": "ledger://lore", "recorded_at": null },
+    { "evidence_id": "ev-boot-verification", "description": "The boot verification record confirming availability and integrity of the four foundational contracts.", "source": "runtime://boot/canary", "recorded_at": null }
+  ],
+  "invariants": [
+    { "invariant_id": "inv-definitions-owned", "expression": "every definition in the lore has a recorded owner and authority (spec.md §16.2)" },
+    { "invariant_id": "inv-decisions-traceable", "expression": "every canonical decision traces to recorded evidence and authority (spec.md §16.8)" }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T08:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "system_root", "recorded_at": "2026-12-20T08:30:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T09:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T09:00:00Z",
+  "expires_at": "2027-12-20T09:00:00Z",
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "The system root is re-established under a new identity and the lore is superseded by a new version."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "environment_canary", "description": "Boot verification confirms availability, integrity and canary reconstruction before the lore is treated as active.", "evidence_refs": ["ev-boot-verification"] },
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

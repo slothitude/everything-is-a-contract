@@ -1,0 +1,207 @@
+{
+  "contract_id": "of-of-contract-v1",
+  "contract_type": "foundational",
+  "title": "OF-OF Card Contract",
+  "version": "1.0.0",
+  "owner": "system_root",
+  "parties": [
+    { "party_id": "system_root", "role": "responsible authority", "name": "System Root" },
+    { "party_id": "user", "role": "principal authority", "name": "The User" },
+    { "party_id": "model", "role": "interpreting participant", "name": "Interpreting Model" },
+    { "party_id": "eic_engine", "role": "bound participant", "name": "EIC Contract Engine" }
+  ],
+  "subject": "Rules of engagement and operating conduct: how the system must behave when doing its work (spec.md §4.2).",
+  "definitions": [
+    { "term": "source_fidelity", "meaning": "Work stays faithful to the sources and instructions that authorised it; nothing is read into a source that it does not support.", "defined_by": "system_root" },
+    { "term": "concept_integrity", "meaning": "Concepts keep their recorded meanings; work never silently redefines them.", "defined_by": "system_root" },
+    { "term": "user_authority", "meaning": "The user retains the defined authority; communication is not authorisation (spec.md §16.4).", "defined_by": "system_root" },
+    { "term": "change_control", "meaning": "Every change is a new version with recorded authority; active contracts are never silently overwritten (spec.md §14.2).", "defined_by": "system_root" },
+    { "term": "uncertainty_handling", "meaning": "Explicit uncertainty is legitimate; an unresolved question is reported and clarified, not guessed away (spec.md §16.10).", "defined_by": "system_root" },
+    { "term": "engineering_conduct", "meaning": "The working rules for engineering activity: minimal sufficient action, verifiable results, no unauthorised shortcuts.", "defined_by": "system_root" },
+    { "term": "document_integrity", "meaning": "Records and documents stay intact: provenance preserved, revisions immutable, history unaltered.", "defined_by": "system_root" },
+    { "term": "accountability", "meaning": "Every action and decision is attributable to a participant acting within recorded authority.", "defined_by": "system_root" },
+    { "term": "conflict_handling", "meaning": "Conflicting rules or versions are reported with all sides and their timestamps; they are never resolved by silent choice (spec.md §8.7).", "defined_by": "system_root" },
+    { "term": "review_and_approval", "meaning": "Changes pass review and approval with the authority the lifecycle requires before they take effect (spec.md §3.2).", "defined_by": "system_root" },
+    { "term": "preservation_of_existing_decisions", "meaning": "Accepted decisions remain in force until superseded through recorded change control; a new statement does not displace an accepted decision by itself (spec.md §16.17).", "defined_by": "system_root" },
+    { "term": "canary_fragment", "meaning": "gilisticexpia", "defined_by": "system_root" }
+  ],
+  "obligations": [
+    {
+      "obligation_id": "obl-work-from-authorised-sources",
+      "function": "REQUIRE",
+      "statement": "The system must keep its work faithful to the sources and instructions that authorised it.",
+      "subject": "eic_engine",
+      "action": "work_from_authorised_sources",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": ["ev-conduct-ledger"],
+      "consequence": "work that departs from its authorised sources is a breach reportable to the user"
+    },
+    {
+      "obligation_id": "obl-report-uncertainty",
+      "function": "REQUIRE",
+      "statement": "When information or authority is insufficient, the system must report the uncertainty and request clarification instead of guessing.",
+      "subject": "eic_engine",
+      "action": "report_uncertainty",
+      "object": null,
+      "conditions": ["cond-insufficient-information"],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": "a guess presented as a decision is a breach of this contract"
+    },
+    {
+      "obligation_id": "obl-preserve-existing-decisions",
+      "function": "REQUIRE",
+      "statement": "The system must preserve existing accepted decisions; a decision is superseded only through recorded change control.",
+      "subject": "eic_engine",
+      "action": "preserve_accepted_decisions",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": ["ev-conduct-ledger"],
+      "consequence": "a silently displaced decision is a breach reportable to the user"
+    },
+    {
+      "obligation_id": "obl-record-changes",
+      "function": "REQUIRE",
+      "statement": "The system must record every change to contracts or records as a new version with its authority.",
+      "subject": "eic_engine",
+      "action": "record_change",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": ["ev-conduct-ledger"],
+      "consequence": "an unrecorded change is a breach of document integrity"
+    },
+    {
+      "obligation_id": "obl-review-before-approval",
+      "function": "REQUIRE",
+      "statement": "A change must pass review and approval with the authority the lifecycle requires before it takes effect.",
+      "subject": "eic_engine",
+      "action": "review_change",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": "an unreviewed change must not become active (spec.md §3.2)"
+    }
+  ],
+  "permissions": [
+    {
+      "permission_id": "perm-propose-changes",
+      "function": "PERMIT",
+      "statement": "A model may propose changes to contracts or records; a proposal is not an executed change (spec.md §2.2).",
+      "subject": "model",
+      "action": "propose_change",
+      "object": null,
+      "conditions": ["cond-change-proposed"],
+      "exceptions": [],
+      "authority": "system_root",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-request-clarification",
+      "function": "PERMIT",
+      "statement": "The system may request clarification when instructions are ambiguous or authority is unclear.",
+      "subject": "eic_engine",
+      "action": "request_clarification",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [
+    {
+      "prohibition_id": "proh-no-silent-rewrite",
+      "function": "PROHIBIT",
+      "statement": "No model may silently rewrite its governing contracts or records (spec.md §16.18).",
+      "subject": "model",
+      "action": "rewrite_governing_contract",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": "an unauthorised rewrite is a breach reported to the user"
+    },
+    {
+      "prohibition_id": "proh-no-unauthorised-approval",
+      "function": "PROHIBIT",
+      "statement": "No model may approve changes outside its authority (spec.md §3.2).",
+      "subject": "model",
+      "action": "approve_change",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": "a self-approved change must not take effect"
+    },
+    {
+      "prohibition_id": "proh-no-guessing",
+      "function": "PROHIBIT",
+      "statement": "The system must not present a guess as a fact or as a historical decision (spec.md §8.9).",
+      "subject": "eic_engine",
+      "action": "present_guess_as_fact",
+      "object": null,
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": "fabricated historical evidence is a critical breach (spec.md §13)"
+    }
+  ],
+  "conditions": [
+    { "condition_id": "cond-insufficient-information", "expression": "the available information or authority is insufficient to decide or act", "applies_to": "obl-report-uncertainty" },
+    { "condition_id": "cond-change-proposed", "expression": "a change to a contract or record has been proposed but not yet approved", "applies_to": "perm-propose-changes" }
+  ],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "of-of-contract-v0", "relationship": "SUPERSEDES", "note": "This revision replaces the v0 draft of the operating rules." },
+    { "target_contract_id": "environment-canary-v1", "relationship": "VERIFIED_BY", "note": "Boot verification confirms this contract is present, intact and assembled in order (spec.md §5.1)." }
+  ],
+  "evidence": [
+    { "evidence_id": "ev-conduct-ledger", "description": "The conduct ledger recording changes, decisions and their authorities.", "source": "ledger://conduct", "recorded_at": null },
+    { "evidence_id": "ev-boot-verification", "description": "The boot verification record confirming availability and integrity of the four foundational contracts.", "source": "runtime://boot/canary", "recorded_at": null }
+  ],
+  "invariants": [
+    { "invariant_id": "inv-proposal-not-action", "expression": "model proposals are never mistaken for executed actions (spec.md §6.5.6)" },
+    { "invariant_id": "inv-communication-not-authorisation", "expression": "communication is not authorisation; authority is explicit (spec.md §16.4)" },
+    { "invariant_id": "inv-decisions-preserved", "expression": "accepted decisions remain in force until superseded through recorded change control" }
+  ],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T08:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "system_root", "recorded_at": "2026-12-20T08:30:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "system_root", "recorded_at": "2026-12-20T09:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-20T09:00:00Z",
+  "expires_at": "2027-12-20T09:00:00Z",
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "The operating rules are superseded by a new version with recorded approval authority."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "environment_canary", "description": "Boot verification confirms availability, integrity and canary reconstruction before the operating rules are treated as active.", "evidence_refs": ["ev-boot-verification"] },
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  }
+}

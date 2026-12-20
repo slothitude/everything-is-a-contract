@@ -12,9 +12,9 @@
 //! - [`outcomes`] — the eight kernel execution outcomes (us1-spec §5).
 //! - [`error`] — typed errors (crate root).
 //! - [`kernel`], [`state`], [`events`], [`models`], [`loop_runtime`],
-//!   [`learning`], [`ledger`] and [`api`] — placeholders pre-registered for
-//!   the runtime modules later US1 phases fill in (us1-spec §14). `kernel`
-//!   and `loop_runtime` are intentionally clean.
+//!   [`learning`], [`ledger`] and [`api`] — runtime modules per us1-spec §14.
+//!   `kernel` hosts the §5.1 boot verification (`kernel::boot`); the rest
+//!   remain placeholders for later US1 phases.
 //!
 //! The contract-domain modules keep their historical top-level paths via
 //! re-exports, so existing code and tests compile unchanged.

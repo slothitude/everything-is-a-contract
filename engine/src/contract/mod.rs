@@ -7,9 +7,11 @@
 //! plan.md Revision 2 (decision 3) without changing their public paths.
 
 pub mod classes;
+pub mod compiler;
 pub mod contract;
 pub mod fixtures;
 pub mod instances;
+pub mod ir;
 pub mod lifecycle;
 pub mod loader;
 pub mod nodes;
@@ -24,3 +26,7 @@ pub use self::contract::{
     IoDeclaration, Obligation, Party, Permission, Prohibition, Revocation, StateTransition,
     Validation, ValidationRequirement, is_valid_identifier,
 };
+
+// The compiled IR (us1-spec §4) and the compiler that produces it.
+pub use self::compiler::{CompileError, compile};
+pub use self::ir::{CompiledContract, FailTrigger, FailureRoute, Instr};

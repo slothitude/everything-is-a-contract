@@ -58,6 +58,18 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 - [ ] Retry policy, nested loops with parent accountability (§6.7), outcome records
 - [ ] **GATE:** a loop can progress, pause, resume, terminate and report its state without losing history
 
+## Memory slice — contract-governed memory (queued after Phase 2/3 gates)
+
+Scoped vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:find); design in plan.md Revision 3.
+
+- [ ] `memory` contract type: schema + Rust MemoryRecord (owner/parties authority, evidence provenance, conditions, expires_at/revocation, lifecycle)
+- [ ] Ledger writer: append-only JSONL, SHA-256 hash chaining (`ledger/records.rs`, `ledger/hashing.rs`)
+- [ ] Kernel-gated writes: memory written only on `ALLOW`; ledger record carries authority + outcome
+- [ ] US1:find MVP (`api/systemone.rs`): structured results with provenance + decision_status; exact vs semantic matches; AMBIGUOUS on conflicting versions
+- [ ] Retention: expired/revoked/archived excluded from default retrieval; archive stays in the hash chain
+- [ ] Tests: tamper detection, unauthorised write refused, provenance round-trip, restart recovery, conflict ambiguity
+- [ ] **GATE:** unauthorised write refused; written memory recoverable with original evidence after restart; accepted decisions distinguished from proposals; tampering detectable
+
 ## Phase 4 — Contract Editor
 
 - [ ] **GATE (prerequisite):** Godot version decision — 4.8 availability confirmed, or 4.7.1 formally accepted

@@ -61,6 +61,25 @@ Reconciliation decisions:
 
 ---
 
+## Revision 3 — Memory slice (scoped, queued 2026-12-20)
+
+Memory is contracts (us1-spec §2: Memory → ownership, provenance, retention, access). This is a vertical slice through US1-P3/P4 (ledger, state) and old Phase 6 (US1:find); it changes no other sequencing and is queued after the Phase 2/3 gates.
+
+**Layer model:** operating state (`state/`) · episodic memory (hash-chained `ledger/`) · semantic memory (Lore-owned canonical decisions in the registry) · retrieval memory (US1:find over the above). The model's context window is a scratchpad, not memory; persistence lives in the registry + ledger and is recovered through US1:find with provenance.
+
+Deliverables:
+
+- **`memory` contract type** — schema + Rust: a MemoryRecord is a contract instance using the universal envelope — owner/parties (read vs write authority), evidence (conversation/message refs, original wording, timestamp), conditions (project/topic scope), expires_at/revocation (retention and forgetting are lifecycle transitions with authority), lifecycle ACTIVE → EXPIRED / REVOKED / ARCHIVED.
+- **Ledger writer** — `ledger/records.rs` + `ledger/hashing.rs`: append-only JSONL, SHA-256 hash-chained records; decisions, actions, approvals, memory writes.
+- **Kernel-gated writes** — memory is written only on a kernel `ALLOW`; the ledger record carries the authority and outcome. No module writes memory outside the kernel; receiving a message never authorises retaining it (us1-spec §10).
+- **US1:find MVP** — `api/systemone.rs`: structured results (source_id, source_type, timestamp, excerpt, context, decision_status, relevance, provenance per spec §8.5); exact matches distinguished from semantic matches; conflicting versions return AMBIGUOUS rather than a choice (§8.7); unaccepted proposals are never presented as accepted decisions (§8.6, §8.9, §16.17).
+- **Retention** — expired/revoked/archived memories excluded from default retrieval; archive remains in the hash chain.
+- **Learning handoff** — only VERIFIED iteration outcomes feed the learning loop (spec §6.8); learning never mutates memory contracts.
+
+**Acceptance gate:** an unauthorised memory write is refused; a written memory is recoverable via find with its original evidence after a simulated restart; accepted decisions are distinguishable from proposals; expired/archived records are excluded from retrieval; tampering with any ledger record is detectable via the hash chain.
+
+---
+
 ## Build order — original sequence (spec §15; superseded by Revision 2 mapping, kept for gate traceability)
 
 ### Phase 1 — Contract language (spec §2, §3, §9)

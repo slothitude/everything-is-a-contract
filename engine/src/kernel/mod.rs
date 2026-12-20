@@ -6,9 +6,13 @@
 //! `CANARY ALIVE` or `CANARY DEAD`. The evaluator, authority checks and
 //! state-machine engine arrive with US1-P3.
 
+pub mod authority;
 pub mod boot;
+pub mod evaluator;
 
+pub use authority::{ArtifactContext, Fact, FactResolver, Proposal, ProposedAction, authority_gate};
 pub use boot::{
     BootReport, CanaryVerdict, CapabilityResult, CapabilityStatus, ContractBootStatus,
     ContractLoadState, boot_verify, boot_verify_repo, boot_verify_with_order,
 };
+pub use evaluator::{EvalReport, StepResult, TraceStep, evaluate};

@@ -1,0 +1,132 @@
+{
+  "contract_id": "chat-communication-v1",
+  "contract_type": "communication",
+  "title": "Chat Communication Contract",
+  "version": "1.0.0",
+  "owner": "user",
+  "parties": [
+    { "party_id": "user", "role": "human participant", "name": "Human User" },
+    { "party_id": "assistant", "role": "agent participant", "name": "Assistant Agent" },
+    { "party_id": "planner", "role": "model participant", "name": "Planner Model" },
+    { "party_id": "retriever", "role": "tool participant", "name": "Retriever Tool" }
+  ],
+  "subject": "Communication over the chat fabric (us1-spec §10): which participant pairs may send messages to which. Receiving a message never authorises its contents; this contract governs the communication channel only, never the message contents.",
+  "definitions": [
+    { "term": "message", "meaning": "One delivery on the chat fabric from a sender participant to a recipient participant, published as a message.received event.", "defined_by": "assistant" }
+  ],
+  "obligations": [],
+  "permissions": [
+    {
+      "permission_id": "perm-user-to-assistant",
+      "function": "PERMIT",
+      "statement": "The user may send a message to the assistant.",
+      "subject": "user",
+      "action": "communicate",
+      "object": "assistant",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "assistant",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-assistant-to-user",
+      "function": "PERMIT",
+      "statement": "The assistant may send a message to the user.",
+      "subject": "assistant",
+      "action": "communicate",
+      "object": "user",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "user",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-assistant-to-planner",
+      "function": "PERMIT",
+      "statement": "The assistant may send a message to the planner.",
+      "subject": "assistant",
+      "action": "communicate",
+      "object": "planner",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "planner",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-planner-to-assistant",
+      "function": "PERMIT",
+      "statement": "The planner may send a message to the assistant.",
+      "subject": "planner",
+      "action": "communicate",
+      "object": "assistant",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "assistant",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-assistant-to-retriever",
+      "function": "PERMIT",
+      "statement": "The assistant may send a message to the retriever.",
+      "subject": "assistant",
+      "action": "communicate",
+      "object": "retriever",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "retriever",
+      "evidence": [],
+      "consequence": null
+    },
+    {
+      "permission_id": "perm-retriever-to-assistant",
+      "function": "PERMIT",
+      "statement": "The retriever may send a message to the assistant.",
+      "subject": "retriever",
+      "action": "communicate",
+      "object": "assistant",
+      "conditions": [],
+      "exceptions": [],
+      "authority": "assistant",
+      "evidence": [],
+      "consequence": null
+    }
+  ],
+  "prohibitions": [],
+  "conditions": [],
+  "exceptions": [],
+  "dependencies": [
+    { "target_contract_id": "chat-policy-default", "relationship": "SUPERSEDES", "note": "This contract replaces the in-code default all-distinct-pairs policy (CommunicationPolicy::from_participants) for the §10 roster: the permitted pairs are now exactly the compiled permissions of this contract." }
+  ],
+  "evidence": [],
+  "lifecycle": {
+    "current_state": "ACTIVE",
+    "history": [
+      { "from": "DRAFT", "to": "REVIEW", "authority": "OWNER", "actor": "user", "recorded_at": "2026-12-22T00:00:00Z" },
+      { "from": "REVIEW", "to": "APPROVED", "authority": "APPROVER", "actor": "user", "recorded_at": "2026-12-22T00:30:00Z" },
+      { "from": "APPROVED", "to": "ACTIVE", "authority": "OWNER", "actor": "user", "recorded_at": "2026-12-22T01:00:00Z" }
+    ]
+  },
+  "effective_at": "2026-12-22T01:00:00Z",
+  "expires_at": "2027-12-22T01:00:00Z",
+  "revocation": {
+    "revocable": true,
+    "conditions": [
+      "A confirmed policy breach: a delivery accepted on the fabric outside the permitted pairs."
+    ],
+    "revoked_at": null,
+    "revoked_by": null,
+    "reason": null
+  },
+  "validation": {
+    "requirements": [
+      { "validator": "schema-conformance", "description": "Validate against contracts/schema/contract.schema.json on every revision.", "evidence_refs": [] }
+    ]
+  },
+  "inputs": {
+    "message.received": { "type": "message.received", "description": "Every accepted delivery on the chat fabric publishes a message.received event; this contract observes those events as its input stream." }
+  }
+}

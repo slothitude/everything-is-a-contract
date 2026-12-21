@@ -182,6 +182,59 @@ pub enum ChatError {
     /// `from` or `to` is empty: every participant has an identity.
     #[error("participant id must not be empty")]
     EmptyParticipant,
+    /// A permission clause claimed to encode a communication pair, but its
+    /// parties do not parse into a distinct `(from, to)` pair.
+    #[error("invalid communication clause: {detail}")]
+    InvalidClause { detail: String },
+}
+
+/// Compiles a contract's permission clauses into a
+/// [`CommunicationPolicy`] — the P6.2 bridge behind §10's "each
+/// participant has an identity and a communication contract": the
+/// communication policy is no longer hand-built in code, it is the
+/// compiled form of a contract instance (see
+/// `contracts/instances/chat-communication-v1.json`).
+///
+/// # Mapping rule (permission clause → communication pair)
+///
+/// A [`crate::contract::Permission`] clause encodes a communication pair
+/// exactly when its `action` is `"communicate"`; the clause's `subject`
+/// names the sender (`from`) and its `object` names the recipient
+/// (`to`). Every such clause becomes `policy.allow(from, to)`. Clauses
+/// with any other action are not communication clauses and are ignored by
+/// this bridge. A clause whose action IS `"communicate"` but whose
+/// subject/object do not name two distinct, non-empty parties is refused
+/// with [`ChatError::InvalidClause`] — the contract is malformed as a
+/// communication contract.
+///
+/// # THE LAW (unchanged by this bridge)
+///
+/// Compiling who may talk to whom grants no authority over WHAT may be
+/// said: receiving a message never authorises its contents. The policy
+/// produced here feeds [`receive`], which publishes events only; message
+/// contents are data, evaluated downstream by the kernel.
+pub fn policy_from_contract(
+    contract: &crate::contract::Contract,
+) -> Result<CommunicationPolicy, ChatError> {
+    let mut policy = CommunicationPolicy::new();
+    for clause in &contract.permissions {
+        if clause.action != "communicate" {
+            continue;
+        }
+        let from = clause.subject.trim();
+        let to = clause.object.as_deref().map_or("", str::trim);
+        if from.is_empty() || to.is_empty() || from == to {
+            return Err(ChatError::InvalidClause {
+                detail: format!(
+                    "permission {} sets action \"communicate\" but its subject/object \
+                     do not name a distinct sender and recipient pair",
+                    clause.permission_id
+                ),
+            });
+        }
+        policy.allow(from, to);
+    }
+    Ok(policy)
 }
 
 /// Receives `message` over the chat fabric: checks the communication
@@ -449,5 +502,105 @@ mod tests {
             Err(ChatError::EmptyParticipant)
         ));
         assert_eq!(queue.len(), 0);
+    }
+
+    // ---- P6.2: chat communication contracts as compiled instances ----
+
+    use crate::contract::loader::{load_contract_file, load_contracts_dir};
+    use crate::contract::registry::ContractRegistry;
+
+    /// Repo-relative path of the chat communication contract instance.
+    fn chat_contract_path() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../contracts/instances/chat-communication-v1.json")
+    }
+
+    /// Loads the chat communication contract from the repo instances dir.
+    fn load_chat_contract() -> crate::contract::Contract {
+        load_contract_file(&chat_contract_path()).expect("chat-communication-v1 loads")
+    }
+
+    #[test]
+    fn loads_and_compiles() {
+        let contract = load_chat_contract();
+        let mut registry = ContractRegistry::new();
+        registry
+            .register(contract)
+            .expect("chat-communication-v1 compiles into the registry");
+    }
+
+    #[test]
+    fn policy_from_the_compiled_contract() {
+        let contract = load_chat_contract();
+        let policy = policy_from_contract(&contract).expect("contract compiles into a policy");
+        assert!(policy.may_send("user", "assistant"));
+        assert!(policy.may_send("planner", "assistant"));
+        assert!(
+            !policy.may_send("planner", "retriever"),
+            "planner → retriever is not a permitted pair"
+        );
+        assert!(
+            !policy.may_send("user", "planner"),
+            "user → planner is not a permitted pair"
+        );
+        assert_eq!(policy.len(), 6, "exactly the six §10 roster pairs");
+    }
+
+    #[test]
+    fn policy_drives_real_reception() {
+        let contract = load_chat_contract();
+        let policy = policy_from_contract(&contract).expect("contract compiles into a policy");
+        let mut queue = EventQueue::new();
+        let allowed = ChatMessage {
+            from: "user",
+            to: "assistant",
+            message_contract: "chat-communication-v1",
+            content: json!({"text": "hello"}),
+            key: "msg-contract-1",
+        };
+        let received = receive(&allowed, &policy, &mut queue)
+            .expect("user → assistant is a compiled pair");
+        assert_eq!(received.event_key, "msg-contract-1");
+        assert_eq!(received.from, "user");
+        assert_eq!(received.to, "assistant");
+        assert_eq!(queue.len(), 1);
+        let denied = ChatMessage {
+            from: "planner",
+            to: "retriever",
+            message_contract: "chat-communication-v1",
+            content: json!({"text": "gimme"}),
+            key: "msg-contract-2",
+        };
+        match receive(&denied, &policy, &mut queue) {
+            Err(ChatError::CommunicationDenied { from, to }) => {
+                assert_eq!(from, "planner");
+                assert_eq!(to, "retriever");
+            }
+            other => panic!("expected CommunicationDenied, got {other:?}"),
+        }
+        assert_eq!(queue.len(), 1, "a policy refusal publishes nothing");
+    }
+
+    #[test]
+    fn contract_round_trip() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../contracts/instances");
+        let contracts = load_contracts_dir(&dir).expect("instances dir loads");
+        assert!(
+            contracts
+                .iter()
+                .any(|c| c.contract_id == "chat-communication-v1"),
+            "the dir loader picks up the chat communication contract"
+        );
+        let json_files = std::fs::read_dir(&dir)
+            .expect("instances dir exists")
+            .filter_map(|entry| entry.ok())
+            .filter(|entry| entry.path().extension().map_or(false, |ext| ext == "json"))
+            .count();
+        assert_eq!(
+            contracts.len(),
+            json_files,
+            "every instance file on disk loads — the new one included"
+        );
     }
 }

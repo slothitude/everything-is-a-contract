@@ -11,8 +11,8 @@ mod chat;
 mod systemone;
 
 pub use chat::{
-    receive, ChatError, ChatMessage, CommunicationPolicy, Participant, ParticipantKind,
-    ReceivedMessage,
+    policy_from_contract, receive, ChatError, ChatMessage, CommunicationPolicy, Participant,
+    ParticipantKind, ReceivedMessage,
 };
 pub use systemone::{
     us1_find, FindOptions, FindResponse, FindResult, FindStatus, MatchKind, SourceType,

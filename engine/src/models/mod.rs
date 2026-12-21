@@ -14,8 +14,10 @@
 //! `ValidatedResponse` to any `crate::outcomes::ExecutionOutcome` without
 //! going through the kernel (`crate::kernel`).
 
+pub mod provider;
 pub mod request;
 pub mod response;
 
+pub use provider::{DeterministicProvider, ModelFlowError, ModelProvider, ProviderAdapter, ProviderError};
 pub use request::{ModelRequest, Operation};
 pub use response::{ModelResponse, ModelValidationError, ValidatedResponse, validate_response};

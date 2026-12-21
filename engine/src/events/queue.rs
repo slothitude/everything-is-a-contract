@@ -104,10 +104,26 @@ impl EventQueue {
         Some(scheduled.event)
     }
 
-    /// Records a failed delivery of a queued event: re-queues it in place
-    /// (same seq, same priority — no queue-jumping on retry) and counts
-    /// the attempt. After [`MAX_ATTEMPTS`] failures the event moves to the
-    /// dead-letter list and stays there for inspection.
+    /// Re-queues a POPPED event for retry (the dispatcher's Err path).
+    /// Only an event the queue still tracks can re-enter — `push` remains
+    /// the idempotency-guarded entry point for NEW events, so a re-queue
+    /// can never smuggle a fresh key past dedup. The event keeps its
+    /// original seq and priority: no queue-jumping on retry.
+    pub fn requeue(&mut self, event: Event) -> Result<(), QueueError> {
+        if !self.attempts.contains_key(&event.key) {
+            return Err(QueueError::UnknownKey { key: event.key });
+        }
+        self.heap.push(Scheduled { event });
+        Ok(())
+    }
+
+    /// Records a failed delivery of a TRACKED event: counts the attempt.
+    /// On the retry path the caller first returns the popped event with
+    /// [`EventQueue::requeue`] (same seq and priority — no queue-jumping);
+    /// after [`MAX_ATTEMPTS`] failures the event is dead-lettered and
+    /// stops being tracked. Calling `fail` at `MAX_ATTEMPTS` for an event
+    /// that was never re-queued is a caller error and yields
+    /// [`QueueError::UnknownKey`] — never a panic.
     pub fn fail(&mut self, key: &str, error: impl Into<String>) -> Result<(), QueueError> {
         if !self.attempts.contains_key(key) {
             return Err(QueueError::UnknownKey { key: key.to_string() });
@@ -129,7 +145,16 @@ impl EventQueue {
             for entry in kept {
                 self.heap.push(entry);
             }
-            let Scheduled { event } = dead.expect("tracked key is queued");
+            let Scheduled { event } = match dead {
+                Some(entry) => entry,
+                None => {
+                    // The event was popped and never re-queued: the queue
+                    // no longer holds it, so it cannot be dead-lettered
+                    // here. Stop tracking and tell the caller.
+                    self.attempts.remove(key);
+                    return Err(QueueError::UnknownKey { key: key.to_string() });
+                }
+            };
             self.attempts.remove(key);
             self.dead_letters.push(DeadLetter {
                 event,
@@ -236,6 +261,33 @@ mod tests {
             queue.fail("ghost", "nothing queued").unwrap_err(),
             QueueError::UnknownKey { key: "ghost".to_string() }
         );
+    }
+
+    #[test]
+    fn popped_events_retry_via_requeue_and_dead_letter_after_max_attempts() {
+        let mut queue = EventQueue::new();
+        queue.push(event("r", Priority::Normal)).unwrap();
+        let delivered = queue.pop().unwrap();
+        // The dispatcher's retry path: requeue, then record the failure.
+        queue.requeue(delivered.clone()).unwrap();
+        queue.fail("r", "boom 1").unwrap();
+        assert_eq!(queue.len(), 1);
+        // Requeue of an untracked key is refused — idempotency preserved.
+        assert_eq!(
+            queue.requeue(event("ghost", Priority::Normal)).unwrap_err(),
+            QueueError::UnknownKey { key: "ghost".to_string() }
+        );
+        let again = queue.pop().unwrap();
+        assert_eq!(again.seq, delivered.seq); // no queue-jumping
+        queue.requeue(again).unwrap();
+        queue.fail("r", "boom 2").unwrap();
+        let third = queue.pop().unwrap();
+        queue.requeue(third).unwrap();
+        queue.fail("r", "boom 3").unwrap();
+        assert_eq!(queue.len(), 0);
+        assert_eq!(queue.dead_letters().len(), 1);
+        assert_eq!(queue.dead_letters()[0].attempts, MAX_ATTEMPTS);
+        assert_eq!(queue.dead_letters()[0].last_error, "boom 3");
     }
 
     #[test]

@@ -197,10 +197,16 @@ mod tests {
     }
 
     fn ledger_path(name: &str) -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("target")
             .join("p3-tests")
-            .join(name)
+            .join(name);
+        // Tests must be idempotent across suite runs: a stale fixture
+        // ledger would replay old history into the rebuilt store.
+        if path.exists() {
+            std::fs::remove_file(&path).expect("stale fixture ledger removed");
+        }
+        path
     }
 
     #[test]

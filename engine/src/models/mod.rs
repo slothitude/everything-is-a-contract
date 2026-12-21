@@ -17,7 +17,9 @@
 pub mod provider;
 pub mod request;
 pub mod response;
+pub mod router;
 
 pub use provider::{DeterministicProvider, ModelFlowError, ModelProvider, ProviderAdapter, ProviderError};
 pub use request::{ModelRequest, Operation};
 pub use response::{ModelResponse, ModelValidationError, ValidatedResponse, validate_response};
+pub use router::{ExecutionLevel, ModelRouter, RouteEntry, RoutedModel};

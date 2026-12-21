@@ -11,8 +11,10 @@
 
 pub mod dispatcher;
 pub mod event;
+pub mod impact;
 pub mod queue;
 
 pub use dispatcher::{Dispatcher, ProcessReport};
 pub use event::{Event, Priority};
+pub use impact::{event_facts, ImpactBridge, ImpactOutcome};
 pub use queue::{DeadLetter, EventQueue, QueueError, MAX_ATTEMPTS};

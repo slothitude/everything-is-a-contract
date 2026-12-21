@@ -23,8 +23,8 @@ Original spec gates remain the acceptance authority; mapping in plan.md Revision
 - [x] US1-P1 Universal contract foundation — envelope, semantic types, relationships, lifecycle, parser + validator — done via Phase 1 + reconciliation, 72/72 tests
 - [x] US1-P2 Compiler and IR — typed IR, reference resolution, type-check, compile-once, versioning — PASS: failed contracts emit no IR; registry caches by (id, hash) with dependency-staleness revalidation over immutable generations; 127/127 tests, verified 2026-12-20
 - [x] US1-P3 Execution kernel — evaluator, authority checks, state machine engine, execution + verification, deterministic failure handling — PASS: eager authority gate (unconfirmed → approval, empty claim → deny), unknown-condition ≠ true → clarification, absent permission ≠ permission, prohibitions cannot be overridden, stale → defer; ALLOWed transitions move the state store and land as hash-chained Outcome records with restart recovery; 149/149 tests, verified 2026-12-20
-- [ ] US1-P4 Event runtime — event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract
-- [ ] US1-P5 Model integration — request/response schemas, provider adapters, raw-JSON validation, routing, Level 0/1/2
+- [ ] US1-P4 Event runtime — event queue, scheduler, dependency resolution, retries, checkpoints, Loop Contract (in progress: deterministic queue core done — priorities/idempotency/retries/dead-letter/checkpoints + Loop Contract already built; scheduler, dispatcher, contract-impact routing pending)
+- [ ] US1-P5 Model integration — request/response schemas, provider adapters, raw-JSON validation, routing, Level 0/1/2 (in progress: schemas + raw-JSON validation gate done — the nine §9 operations, proposal law enforced; adapters, routing, Level 0/1/2 execution pending)
 - [ ] US1-P6 *Chat integration — participants, message contracts, communication permissions, routing
 - [ ] US1-P7 Learning — datasets, Qwen3.5-4B SFT, simulated contract environment, preference optimisation, RL
 - [ ] US1-P8 Editor and visualisation — Contract Tree, editor, relationship graph, state machine editor, diagnostics, execution tracing

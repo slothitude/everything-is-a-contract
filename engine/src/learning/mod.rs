@@ -23,14 +23,21 @@
 //! - [`evaluator`] — the §12 CONTRACT EVALUATION step, layered additively
 //!   over the §7 contract-impact bridge.
 //!
+//! P7.2 adds [`dataset`] — deterministic §12 dataset generation: the
+//! JSONL training corpus (the SFT/RL input) swept over fact assignments
+//! and evaluated through the REAL pipeline, with no randomness anywhere,
+//! so identical sweeps produce byte-identical corpora.
+//!
 //! Rewards shape FUTURE model training (P7 SFT/RL); they never feed back
 //! into execution authority — kernel decisions are unchanged by any reward
 //! value, and the learner consumes episodes only: it NEVER edits contracts.
 
+pub mod dataset;
 pub mod episode;
 pub mod evaluator;
 pub mod rewards;
 
+pub use dataset::{SweepResult, SweepSpec, generate_sweep, sweep_for_contract, write_corpus};
 pub use episode::EpisodeRecord;
 pub use evaluator::EpisodeEvaluator;
 pub use rewards::{RewardBreakdown, reward_for};

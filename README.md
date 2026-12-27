@@ -1,127 +1,137 @@
-# Everything Is a Contract (EIC) — Universal SystemOne
+# Everything Is a Contract (EIC)
 
-A contractual operating model for intelligence — and a working Rust engine that
-practises it: **every action is authorised by a contract, every outcome is
-recorded in a tamper-evident ledger, and nothing — not even the system itself —
-is above its own rules.**
+**A contract-governed runtime where every action is authorised by a contract, every outcome is recorded in a tamper-evident ledger, and nothing — not even the system itself — is above its own rules.**
 
-EIC is built to a fixed architecture. The canonical specifications
-([`spec.md`](spec.md), [`us1-spec.md`](us1-spec.md)) are never edited; the code
-converges toward them slice by slice, with an acceptance gate per roadmap phase
-([`plan.md`](plan.md), [`todo.md`](todo.md)).
-
-## The idea
-
-Conventional software scatters authority: whoever holds the API key, the admin
-flag, or the model prompt decides what happens. EIC inverts that. Behaviour is
-declared in **contract instances** (plain JSON), compiled to a typed IR, and
-evaluated by a kernel whose verdicts are fully deterministic. Models, chat
-messages, schedulers, editors — everything that *wants* something goes through
-a contract. What comes out is not an action but an **outcome**, hash-chained
-into an append-only ledger:
+EIC inverts how software handles authority. Conventional systems scatter it: whoever holds the API key, the admin flag, or the model prompt decides what happens. In EIC, behaviour is declared in **contract instances** (plain JSON), compiled to a typed intermediate representation, and evaluated by a deterministic kernel. Models, chat messages, schedulers, editors — everything that *wants* something goes through a contract. What comes out is never an action; it is an **outcome**, hash-chained into an append-only ledger.
 
 ```
 Contract (JSON) → Compiler → typed IR → Registry (compile-once, staleness-aware)
                                             ↓
      Event → Queue → Dispatcher → Impact bridge → Kernel evaluation
                                             ↓
-              Outcome (Allow / Deny / Defer / Escalate / RequireApproval / …)
+       Outcome: Allow · Deny · Defer · Escalate · RequireApproval · RequireClarification
                                             ↓
-                        Hash-chained ledger ← verified on every restart
+                     Hash-chained ledger ← verified on every restart
 ```
+
+The whole pipeline runs locally, deterministically, in milliseconds — the same contract, state, and proposal always produce the identical verdict and trace.
 
 ## The laws
 
-The kernel enforces a small set of non-negotiable rules, each proven by tests:
+Nine rules the kernel enforces. Each is proven by a named test, not a comment.
 
-- **An unknown condition is not automatically true** → `RequireClarification`.
-- **An absent permission is not a permission** → `Deny`.
-- **A prohibition cannot be overridden** — not by the owner, not by a model,
-  not by another contract. Prohibitions fire and are recorded.
-- **Unconfirmed authority is not authority** → `RequireApproval`.
-- **A stale contract is not a valid one** — drifted dependencies force
-  `Defer` until recompiled.
-- **Full determinism** — the same contract, state, and proposal always produce
-  the identical verdict and trace.
-- **The proposal law** — a model's validated response is a *proposal* carrying
-  exactly six wire keys; authority-class fields are rejected at the gate.
-- **Communication ≠ authority** (§10) — receiving a message, from anyone,
-  never authorises its contents. A model may propose anything and still be
-  unable to execute anything.
-- **Validity is a hard gate, not a penalty** (§12) — the learner's rewards go
-  to zero on invalid contracts; the learner may propose better policies but
-  can never silently rewrite governing contracts.
-
-## Documents
-
-| File | Role |
+| Law | Enforcement |
 |---|---|
-| [spec.md](spec.md) | Canonical requirements and architecture (§1–§18). Never edited during implementation. |
-| [us1-spec.md](us1-spec.md) | The US1 system specification: contract language, kernel laws, ledger, event runtime, chat fabric, learning integration, editor. Never edited. |
-| [plan.md](plan.md) | Development plan: phases, deliverables, acceptance gates, risks. |
-| [todo.md](todo.md) | Live task tracker with per-phase acceptance gates. |
-| [README.md](README.md) | This overview. |
+| An unknown condition is not automatically true | `RequireClarification` |
+| An absent permission is not a permission | `Deny` |
+| A prohibition cannot be overridden — by anyone | fires + `ProhibitionHit` recorded |
+| Unconfirmed authority is not authority | `RequireApproval` |
+| A stale contract is not a valid one | `Defer` until recompiled |
+| Full determinism | byte-identical verdicts and traces |
+| The proposal law — a model's answer is a proposal, never an action | authority-class fields rejected at the gate |
+| Communication ≠ authority (§10) — receiving a message never authorises its contents | receipts structurally cannot carry authority |
+| Validity is a hard gate, not a penalty (§12) — the learner can propose, never rewrite | rewards forced to zero on invalid contracts |
 
-## Layout
+The proposal law deserves its own line: a model's validated response carries **exactly six wire keys**. A canned response containing `"authority": "owner"` is rejected by the gate with `UnknownField { field: "authority" }` — and that rejection is tested at the provider boundary, at the router, and at the chat fabric.
 
-| Directory | Contents |
+## Using the engine
+
+Every stage is a public, composable API. Abbreviated from [`engine/tests/full_loop.rs`](engine/tests/full_loop.rs), the end-to-end integration proof:
+
+```rust
+use eic_engine::{api, contract, events, kernel, ledger};
+
+// 1. Load and compile the governing contracts (plain JSON instances).
+let contracts = contract::loader::load_contracts_dir(&instances_dir)?;
+let mut registry = contract::registry::ContractRegistry::new();
+for c in &contracts { registry.register(c.clone())?; }
+
+// 2. Routing is derived from what contracts themselves declare.
+let mut dispatcher = events::auto_routes(&contracts);
+let bridge = events::ImpactBridge::new(&registry);
+
+// 3. Communication policy is contract data too (§10).
+let chat_contract = contracts.iter().find(|c| c.contract_id == "chat-communication-v1").unwrap();
+let policy = api::policy_from_contract(chat_contract)?;
+
+let mut queue = events::EventQueue::new();
+let mut store = kernel::StateStore::new();
+let mut ledger = ledger::Ledger::open(&ledger_path)?;
+
+// 4. Receive a message — accepted for delivery, never for execution.
+api::receive(&api::ChatMessage {
+    from: "user", to: "assistant", message_contract: "chat-communication-v1",
+    content: serde_json::json!({ "text": "status check" }), key: "loop-1",
+}, &policy, &mut queue)?;
+
+// 5. Dispatch: affected contracts are evaluated by the kernel,
+//    every outcome is hash-chained, notifications are published.
+let mut handler = bridge.dispatcher_handler(&mut store, &mut ledger);
+for report in dispatcher.process_all(&mut queue, &mut handler, 50) { /* … */ }
+
+// 6. The ledger re-opens and verifies — the record IS the authority.
+ledger.verify_chain()?;
+```
+
+And a contract instance is exactly what it sounds like — clauses that mean what they say, no code required:
+
+```json
+{
+  "permission_id": "perm-user-to-assistant",
+  "function": "PERMIT",
+  "statement": "user may communicate with assistant",
+  "subject": "user",
+  "action": "communicate",
+  "object": "assistant",
+  "authority": "assistant"
+}
+```
+
+## The nine model operations (§9)
+
+`observe · classify · decide · choose · score · plan · critique · verify · explain`
+
+The complete model surface. Every call flows through the validation gate; nothing a model returns is ever executed directly. Routing across the three execution levels — **Direct** (deterministic, no model), **Assisted** (small-model interpretation), **Reasoned** (complex reasoning) — is a provider *selection*, never an authorisation.
+
+## Repository layout
+
+| Path | Contents |
 |---|---|
-| `contracts/` | Contract schemas (`schema/`), instances (`instances/`), interpretation fixtures (`fixtures/`) |
-| `engine/` | Rust deterministic contract engine (`eic-engine`) — the whole runtime |
-| `editor/` | Godot contract editor (Godot 4.8) |
-| `training/` | Python training pipeline (Phases 7–11) |
+| `contracts/` | The governing contracts themselves — schemas (`schema/`), live instances (`instances/`), fixtures (`fixtures/`) |
+| `engine/` | The Rust runtime (`eic-engine`, edition 2021): `contract/` compiler · IR · registry · staleness — `kernel/` authority gate · evaluator · state — `ledger/` hash-chained records — `events/` queue · dispatcher · scheduler · impact bridge — `models/` operations · gate · adapters · routing — `api/` SystemOne · chat fabric — `learning/` episodes · rewards · datasets — `loop_runtime/` · `tests/` full-pipeline proofs |
+| `editor/` | Godot 4.8 contract editor |
+| `training/` | Python training pipeline (Qwen3.5-4B, LoRA-only — P7) |
 | `ledger/` | Evidence ledger data (§14.2) |
-
-Inside `engine/src/`: `contract/` (compiler, IR, registry, staleness),
-`kernel/` (authority gate, evaluator, state), `ledger/` (hash-chained records),
-`events/` (queue, dispatcher, scheduler, impact bridge), `models/` (nine
-operations, validation gate, adapters, level routing), `api/` (SystemOne +
-chat fabric), `learning/` (episodes, rewards, datasets), `loop_runtime/`,
-`tests/` (full-pipeline proofs).
-
-## The nine SystemOne operations (§9)
-
-`observe · classify · decide · choose · score · plan · critique · verify ·
-explain` — the complete model surface. Every call flows through the validation
-gate; nothing a model returns is ever executed directly.
 
 ## Status
 
-Roadmap phases (details in [todo.md](todo.md)):
+| Phase | Scope | State |
+|---|---|---|
+| P1 | Contract language | ✅ complete |
+| P2 | Compiler, IR, registry, versioning | ✅ complete |
+| P3 | Kernel, ledger, Loop Contracts | ✅ complete |
+| P4 | Event runtime: queue, dispatcher, scheduler, impact bridge | ✅ complete |
+| P5 | Model schemas, gate, adapters, routing | nearly — Level 1/2 providers await training |
+| P6 | Chat integration | core done — facts-through-fabric hoisting remains |
+| P7 | Learning: environment, corpus, rewards | foundation done — SFT/RL stages pending |
+| P8 | Editor completion | pending |
 
-- **P1–P4 — complete.** Contract language, compiler/IR/registry, kernel and
-  ledger, event runtime (queue, dispatcher, scheduler, impact bridge).
-- **P5 — nearly complete.** Schemas, gate, adapters, routing done; Level 1/2
-  real providers await P7's training stages.
-- **P6 — in progress.** Chat fabric and communication contracts done.
-- **P7 — foundation done.** Contractual environment, episode corpus, reward
-  layer; dataset generation and Qwen3.5-4B SFT (LoRA-only) next.
-- **P8 — pending.** Editor completion: isolation, impact views, canary
-  monitor, approval-gated editing.
-
-217 tests green at the last gate (2026-12-22). A phase gate is ticked only
-after the full suite passes — no exceptions.
-
-## Verified toolchain (updated 2026-12-22)
-
-- Rust / cargo 1.97.1
-- Python 3.13.12
-- Godot 4.8 stable (`godot48.bat` wrapper)
-- Training GPU: Lappy RTX 3060 Laptop 6 GB, shared, queue-only (`gpu-manager` :8489)
+**225 tests green** at publish (222 lib + 3 integration). A phase gate is ticked only after the full suite passes — the gate discipline is part of the project.
 
 ## Build
 
 ```sh
 cd engine
-cargo build     # zero warnings is the standing bar
-cargo test      # lib + integration suites
+cargo build    # zero warnings is the standing bar
+cargo test     # lib + integration suites
 ```
 
-Contracts are loaded from `contracts/instances/` at runtime; test fixtures
-write only under `engine/target/`.
+Contracts load from `contracts/instances/`; tests write only under `engine/target/`. Verified toolchain: Rust 1.97.1 · Python 3.13.12 · Godot 4.8 stable.
 
----
+## Design documents
 
-*Everything is a contract — including this repository's own process: agents
-implement, the orchestrator verifies, gates tick only on green, and the ledger
-remembers everything.*
+- [`spec.md`](spec.md) — canonical requirements and architecture (§1–§18). Never edited during implementation.
+- [`us1-spec.md`](us1-spec.md) — the US1 system specification: contract language, kernel laws, ledger, event runtime, chat fabric, learning integration, editor. Never edited.
+- [`plan.md`](plan.md) — phased plan with acceptance gates · [`todo.md`](todo.md) — live gate status.
+
+The spec documents are load-bearing: the implementation converges toward them slice by slice, and every deviation an agent discovered was reported and recorded rather than silently patched into the docs.
